@@ -31,7 +31,7 @@ window.RESTAURANT = {
   // ---------------- REWARD SIGN-UP ----------------
   rewards: {
     // This restaurant's own Google Sheet link (ends with /exec). Leave "" for demo mode.
-    sheetUrl: "",
+    sheetUrl: "https://script.google.com/macros/s/AKfycbzBq9v_Sg78gzb9w3uMQPbsDyO9sTWIv5Yo6b7CBntHPD9Q8Lk9MVcYhDX5ca0UVhhw/exec",
     offer: "Free Gulab Jamun on your next visit",          // what the customer gets
     details: "Valid for 30 days. One per person. Dine-in only.",
     codePrefix: "SD",          // first letters of every reward code, e.g. SD-7K3Q
