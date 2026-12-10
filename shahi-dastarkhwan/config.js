@@ -4,6 +4,7 @@
 //  then change the text between the quote marks below.
 // =====================================================================
 window.RESTAURANT = {
+  id: "shahi-dastarkhwan",           // short name, same as the folder name
   name: "Shahi Dastarkhwan",
   tagline: "Desi flavours, Lahori style",
   // Logo: put an image link here (e.g. "logo.png"), or leave "" to show the initials.
@@ -24,8 +25,19 @@ window.RESTAURANT = {
     muted: "#a59fc4"         // small grey text
   },
 
-  // Coming in later steps (switch to true when ready)
-  features: { rewardForm: false, aiChat: false, reviewPrompt: false },
+  // Switch features on/off (true / false)
+  features: { rewardForm: true, aiChat: false, reviewPrompt: false },
+
+  // ---------------- REWARD SIGN-UP ----------------
+  rewards: {
+    // This restaurant's own Google Sheet link (ends with /exec). Leave "" for demo mode.
+    sheetUrl: "https://script.google.com/macros/s/AKfycbzBq9v_Sg78gzb9w3uMQPbsDyO9sTWIv5Yo6b7CBntHPD9Q8Lk9MVcYhDX5ca0UVhhw/exec",
+    offer: "Free Gulab Jamun on your next visit",          // what the customer gets
+    details: "Valid for 30 days. One per person. Dine-in only.",
+    codePrefix: "SD",          // first letters of every reward code, e.g. SD-7K3Q
+    emailRequired: false,      // true = customer must type an email
+    autoOpen: true             // true = form pops up by itself on the first visit
+  },
 
   // ---------------- MENU ----------------
   // tags you can use: "spicy", "veg", "popular"

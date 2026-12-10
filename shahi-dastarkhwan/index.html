@@ -46,6 +46,29 @@
   .note{color:var(--muted);font-size:12px;margin-top:10px;text-align:center}
   footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
   .empty{text-align:center;color:var(--muted);padding:30px}
+  /* reward sign-up */
+  #rewardSlot.on{display:block}
+  .rw{margin:4px 16px 14px;padding:14px 16px;border-radius:16px;display:flex;gap:12px;align-items:center;cursor:pointer;
+      background:linear-gradient(135deg,color-mix(in srgb,var(--primary) 45%,var(--card)),var(--card));
+      border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);box-shadow:0 0 22px color-mix(in srgb,var(--primary) 40%,transparent)}
+  .rw .g{font-size:30px}.rw .t{flex:1}.rw b{display:block;font-size:15px}.rw small{color:var(--muted);font-size:12px}
+  .rw .go{flex:none;padding:8px 12px;border-radius:10px;background:var(--accent);color:#1a1300;font-weight:800;font-size:13px}
+  .rw code{display:block;color:var(--accent);font-weight:800;font-size:16px;letter-spacing:1px}
+  .f label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
+  .f input,.f select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--primary) 45%,transparent);
+      background:var(--bg);color:var(--text);font-size:16px;outline:none}
+  .f input:focus,.f select:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 30%,transparent)}
+  .f .ph{display:flex}.f .ph span{padding:12px;border-radius:12px 0 0 12px;background:color-mix(in srgb,var(--primary) 30%,var(--bg));border:1px solid color-mix(in srgb,var(--primary) 45%,transparent);border-right:none}
+  .f .ph input{border-radius:0 12px 12px 0}
+  .f .two{display:flex;gap:8px}
+  .f .ck{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:13px;color:var(--text);line-height:1.4}
+  .f .ck input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--primary)}
+  .f .err{color:#ff8a8a;font-size:13px;min-height:18px;margin-top:10px;text-align:center}
+  .f .hp{position:absolute;left:-9999px}
+  .opt{font-weight:400;opacity:.8}
+  .won{text-align:center}.won .big{font-size:34px;font-weight:900;letter-spacing:3px;color:var(--accent);margin:12px 0;padding:14px;border-radius:14px;
+      border:2px dashed var(--accent);background:var(--bg)}
+  .btn:disabled{opacity:.6}
   /* placeholders for later steps (reward form, AI chat) */
   #rewardSlot,#chatSlot{display:none}
 </style>
@@ -73,6 +96,8 @@
   <button class="btn ghost" id="close">Keep browsing</button>
   <div class="note">Or show this screen to your waiter.</div>
 </div></div>
+
+<div class="sheet" id="rwSheet"><div class="in" id="rwIn"></div></div>
 
 <script>
 const R = window.RESTAURANT, $ = id => document.getElementById(id), cart = {};
@@ -134,6 +159,110 @@ addEventListener("scroll", ()=>{
   document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on", +a.dataset.i===cur));
 }, {passive:true});
 render(); dispatchEvent(new Event("scroll"));
+
+// ================= REWARD SIGN-UP =================
+(function(){
+  const F = R.features||{}, W = R.rewards||{}; if(!F.rewardForm) return;
+  const slot = $("rewardSlot"), box = $("rwSheet"), inn = $("rwIn");
+  const KEY = "rw:" + (R.id||R.name), url = W.sheetUrl || "";
+  const ref = new URLSearchParams(location.search).get("ref") || "";
+  const esc = t => String(t||"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+  const saved = () => { try { return JSON.parse(localStorage.getItem(KEY)||"null"); } catch(e){ return null; } };
+  const open = () => { box.style.display = "flex"; }, close = () => { box.style.display = "none"; };
+  box.onclick = e => { if(e.target === box) close(); };
+  slot.classList.add("on");
+
+  function banner(){
+    const s = saved();
+    slot.innerHTML = s
+      ? `<div class="rw" id="rwB"><div class="g">🎁</div><div class="t"><small>Your reward code</small><code>${esc(s.code)}</code><small style="display:block">${esc(s.reward)}</small></div><div class="go">Show</div></div>`
+      : `<div class="rw" id="rwB"><div class="g">🎁</div><div class="t"><b>${esc(W.offer)}</b><small>Join our rewards in 20 seconds</small></div><div class="go">Claim</div></div>`;
+    $("rwB").onclick = () => { s ? showCode(s) : form(); open(); };
+  }
+
+  function form(){
+    const days = Array.from({length:31},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join("");
+    const months = ["January","February","March","April","May","June","July","August","September","October","November","December"]
+      .map((m,i)=>`<option value="${i+1}">${m}</option>`).join("");
+    inn.innerHTML = `<form class="f" id="rwF" novalidate>
+      <div style="text-align:center;font-size:40px">🎁</div>
+      <h2 style="margin:4px 0 2px;text-align:center">${esc(W.offer)}</h2>
+      <div class="note" style="margin-top:0">${esc(W.details)}</div>
+      <label>Your name</label><input name="name" autocomplete="name" maxlength="60" placeholder="e.g. Ali Khan">
+      <label>WhatsApp number</label><div class="ph"><span>+92</span><input name="whatsapp" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14" placeholder="3001234567"></div>
+      <label>Email ${W.emailRequired?"":'<span class="opt">(optional)</span>'}</label><input name="email" type="email" autocomplete="email" maxlength="100" placeholder="you@example.com">
+      <label>Birthday <span class="opt">(for a birthday treat)</span></label>
+      <div class="two"><select name="day"><option value="">Day</option>${days}</select><select name="month"><option value="">Month</option>${months}</select></div>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off">
+      <label class="ck"><input type="checkbox" name="consent"> <span>Send my reward, birthday treats and offers from ${esc(R.name)} on WhatsApp/SMS. I can stop anytime.</span></label>
+      <div class="err" id="rwE"></div>
+      <button class="btn" id="rwGo">Get my reward</button>
+      <button class="btn ghost" type="button" id="rwX">No thanks, show menu</button>
+    </form>`;
+    $("rwX").onclick = close;
+    $("rwF").onsubmit = submit;
+  }
+
+  function normPhone(p){
+    let s = String(p).replace(/\D/g,"");
+    if(s.startsWith("0092")) s = s.slice(4); else if(s.startsWith("92")) s = s.slice(2); else if(s.startsWith("0")) s = s.slice(1);
+    return /^3\d{9}$/.test(s) ? "+92"+s : "";
+  }
+
+  async function submit(e){
+    e.preventDefault();
+    const f = e.target, v = n => (f[n].value||"").trim(), err = $("rwE"), go = $("rwGo");
+    const data = { restaurant: R.id, prefix: W.codePrefix || R.initials, reward: W.offer, ref,
+      name: v("name"), whatsapp: normPhone(v("whatsapp")), email: v("email"), day: v("day"), month: v("month"),
+      consent: f.consent.checked, website: v("website") };
+    const bad = data.name.length < 2 ? "Please enter your name."
+      : !data.whatsapp ? "Please enter a valid mobile number, e.g. 3001234567."
+      : (W.emailRequired && !data.email) ? "Please enter your email."
+      : (data.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email)) ? "Please check your email."
+      : (!data.day || !data.month) ? "Please choose your birthday day and month."
+      : !data.consent ? "Please tick the box so we can send your reward." : "";
+    if(bad){ err.textContent = bad; return; }
+    err.textContent = ""; go.disabled = true; go.textContent = "Saving…";
+    try{
+      let res;
+      if(url){
+        const r = await fetch(url, { method:"POST", body: JSON.stringify(data) });   // text/plain = no CORS preflight
+        res = await r.json();
+      } else {   // demo mode: nothing is saved
+        await new Promise(r=>setTimeout(r,500));
+        const abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+        res = { ok:true, demo:true, code: data.prefix + "-" + Array.from({length:4},()=>abc[Math.floor(Math.random()*abc.length)]).join(""),
+                expires: new Date(Date.now()+30*864e5).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}) };
+      }
+      if(!res.ok) throw new Error(res.error || "Something went wrong.");
+      const s = { code: res.code, reward: res.reward || W.offer, expires: res.expires, name: data.name, demo: !!res.demo, existing: !!res.existing };
+      localStorage.setItem(KEY, JSON.stringify(s));
+      banner(); showCode(s);
+    }catch(x){
+      err.textContent = (x && x.message && !/fetch|json|network/i.test(x.message)) ? x.message : "Could not connect. Please check your internet and try again.";
+      go.disabled = false; go.textContent = "Get my reward";
+    }
+  }
+
+  function showCode(s){
+    inn.innerHTML = `<div class="won">
+      <div style="font-size:44px">🎉</div>
+      <h2 style="margin:6px 0 0">${s.existing ? "Welcome back" : "Congratulations"}${s.name ? ", " + esc(s.name.split(" ")[0]) : ""}!</h2>
+      <div class="note">${s.existing ? "You already have a reward code:" : "Your reward code:"}</div>
+      <div class="big">${esc(s.code)}</div>
+      <b>${esc(s.reward)}</b>
+      <div class="note">Show this code to your waiter${s.expires ? " · valid until " + esc(s.expires) : ""}.<br>Tip: take a screenshot.</div>
+      ${s.demo ? '<div class="note" style="color:#ffb36b">Demo mode: this code is not saved yet.</div>' : ""}
+      <button class="btn" type="button" id="rwOk">Show me the menu</button></div>`;
+    $("rwOk").onclick = close;
+  }
+
+  banner();
+  if(W.autoOpen && !saved() && !sessionStorage.getItem(KEY+":seen")){
+    sessionStorage.setItem(KEY+":seen","1");
+    setTimeout(()=>{ if(box.style.display !== "flex"){ form(); open(); } }, 1200);
+  }
+})();
 </script>
 </body>
 </html>
