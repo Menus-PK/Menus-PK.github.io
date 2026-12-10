@@ -1,11 +1,11 @@
 # Connect the reward form to your Google Sheet (free, about 10 minutes)
 
-You only do this **once**. One Google Sheet collects customers for every restaurant.
+Do this **once for each restaurant**. Each restaurant gets its own Google Sheet, so its customer list stays private.
 
 ## A. Make the sheet
 1. Open **sheets.google.com** (sign in with your Google account).
 2. Click **Blank spreadsheet** (the big **+**).
-3. Click "Untitled spreadsheet" at the top left and name it **Menus-PK Customers**.
+3. Click "Untitled spreadsheet" at the top left and name it after the restaurant, e.g. **Shahi Dastarkhwan Customers**.
 
 ## B. Add the script
 4. In the menu bar click **Extensions → Apps Script**. A new tab opens.
@@ -30,7 +30,7 @@ You only do this **once**. One Google Sheet collects customers for every restaur
     - Execute as: **Me**
     - Who has access: **Anyone**   ← important, otherwise customers can't sign up
 15. Click **Deploy**. Copy the **Web app URL** (it ends with `/exec`).
-16. Send that link to Claude in the project chat. Claude puts it into `platform.js` and the form goes live.
+16. Send that link to Claude in the project chat. Claude puts it into that restaurant's `config.js` (`sheetUrl`) and the form goes live.
 
 **Check it works:** paste the link into a browser. You should see `{"ok":true,"service":"menus-pk rewards"}`.
 
@@ -49,5 +49,5 @@ pencil icon → Version: New version → Deploy**. The link stays the same.
 | Review Clicked | step 4 | Google review prompt |
 | Notes | you | anything |
 
-Tip: use **Data → Create a filter** on the Restaurant column to see one restaurant at a time.
+Tip: to let the restaurant owner see their customers, click **Share** in the sheet and add their email as **Viewer**.
 Please don't rename or reorder the headings; the later steps rely on them.

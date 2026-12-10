@@ -1,7 +1,7 @@
 /**
  * MENUS-PK  REWARD SIGN-UP  (Google Apps Script, free)
  * ------------------------------------------------------------------
- * One Google Sheet stores customers for ALL restaurants.
+ * One Google Sheet per restaurant (each restaurant's data stays separate).
  * Paste this whole file into Extensions > Apps Script of that sheet,
  * run "setup" once, then Deploy > New deployment > Web app.
  * Full click-by-click steps: backend/SETUP.md

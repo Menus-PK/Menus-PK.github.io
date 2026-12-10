@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Menu</title>
 <meta name="claude:search" content="A mobile restaurant menu for a sample Pakistani restaurant, with dishes grouped into categories, prices in rupees and add buttons to build an order. Dark theme with a purple glow. Also known as a QR code digital menu.">
-<script src="../platform.js"></script>
 <script src="config.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
@@ -165,7 +164,7 @@ render(); dispatchEvent(new Event("scroll"));
 (function(){
   const F = R.features||{}, W = R.rewards||{}; if(!F.rewardForm) return;
   const slot = $("rewardSlot"), box = $("rwSheet"), inn = $("rwIn");
-  const KEY = "rw:" + (R.id||R.name), url = (window.PLATFORM||{}).sheetUrl || R.sheetUrl || "";
+  const KEY = "rw:" + (R.id||R.name), url = W.sheetUrl || "";
   const ref = new URLSearchParams(location.search).get("ref") || "";
   const esc = t => String(t||"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
   const saved = () => { try { return JSON.parse(localStorage.getItem(KEY)||"null"); } catch(e){ return null; } };
