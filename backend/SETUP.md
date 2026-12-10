@@ -39,15 +39,15 @@ If the script is ever updated: paste the new code, Save, then **Deploy → Manag
 pencil icon → Version: New version → Deploy**. The link stays the same.
 
 ## What the columns mean
-| Column | Filled by | Used for |
-|---|---|---|
-| Signed Up, Restaurant, Name, WhatsApp, Email, Birth Day, Birth Month, Consent | the form | everything |
-| Reward Code, Reward, Code Expires, Code Status | the form (status starts as ISSUED) | step 6: waiter checks and redeems codes |
-| Redeemed At, Visits, Last Visit | step 6 | 7-day "we miss you" reminders |
-| Last Reminder | step 5 | stops double messages |
-| Referral Code, Referred By | step 7 (Referred By already works with `?ref=CODE` links) | bring-a-friend |
-| Review Clicked | step 4 | Google review prompt |
-| Notes | you | anything |
+| Column | Meaning |
+|---|---|
+| Date | when the customer signed up |
+| Name, WhatsApp, Email | their details (email can be empty) |
+| Birthday | day and month, e.g. 5 March |
+| Reward Code | the code they show the waiter |
+| Valid Until | last day the code can be used |
+| Status | "Not used" until the waiter redeems it |
 
+Later steps (reminders, redemption, referral) add their own columns to the right only when they are switched on.
 Tip: to let the restaurant owner see their customers, click **Share** in the sheet and add their email as **Viewer**.
-Please don't rename or reorder the headings; the later steps rely on them.
+Please don't rename or reorder the headings.
