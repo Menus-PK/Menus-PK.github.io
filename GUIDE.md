@@ -1,6 +1,6 @@
 # How to add a new restaurant (about 30 minutes, free)
 
-Everything happens on your phone. You need: the restaurant's menu and prices, its WhatsApp number,
+Everything happens on your phone. You need: the restaurant's menu and prices, a phone number to show,
 what reward to give, and (if they have one) their Google review link.
 
 Each restaurant gets 3 things:
@@ -49,7 +49,7 @@ You do this once. After that, every restaurant is just a copy of it.
 
 Open **https://menus-pk.github.io/new.html** (bookmark it).
 
-1. **Restaurant details**: name, short line, address, WhatsApp number. The web name and code letters fill in by themselves.
+1. **Restaurant details**: name, short line, address, phone number. The web name and code letters fill in by themselves.
 2. **Colours**: tap a style.
 3. **Sign-up reward**: what new customers get. **Paste the Google Sheet link** from Part A.
 4. **Google reviews**: paste the owner's review link (they get it from Google Business Profile → *Ask for reviews*).
@@ -58,6 +58,8 @@ Open **https://menus-pk.github.io/new.html** (bookmark it).
 6. **Menu**: add sections and dishes.
    Fast way: open *"Fast way: paste a whole menu as text"* and paste lines like `Chicken Karahi 1450`.
    A line with no price starts a new section (e.g. `BBQ`).
+   Photos (optional): paste a photo link under a dish. Use the restaurant's own photos or free ones (e.g. Unsplash), never another brand's.
+   The menu has no ordering: diners look, then order from the waiter.
 7. Tap the **Preview** buttons to check the menu, rating, owner and staff pages.
 
 Your answers stay saved on your phone, so you can stop and continue later.

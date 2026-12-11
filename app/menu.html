@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Menu</title>
-<meta name="claude:search" content="A mobile restaurant menu for a sample Pakistani restaurant, with dishes grouped into categories, prices in rupees and add buttons to build an order. Dark theme with a purple glow. Also known as a QR code digital menu.">
+<meta name="claude:search" content="A mobile restaurant menu for a sample Pakistani restaurant, with dishes grouped into categories, prices in rupees and optional food photos. Diners order from the waiter. Dark theme with a purple glow. Also known as a QR code digital menu.">
 <script src="config.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
@@ -32,12 +32,7 @@
   .item p{color:var(--muted);font-size:13px;margin:4px 0 6px;line-height:1.35}
   .price{color:var(--accent);font-weight:700;font-size:15px}
   .badge{font-size:11px;padding:2px 7px;border-radius:6px;margin-left:6px;background:color-mix(in srgb,var(--primary) 25%,transparent);color:var(--text)}
-  .add{flex:none;width:40px;height:40px;border-radius:12px;border:none;background:var(--primary);color:#fff;font-size:24px;line-height:1;cursor:pointer;
-       box-shadow:0 0 14px color-mix(in srgb,var(--primary) 60%,transparent)}
-  .qty{flex:none;display:flex;align-items:center;gap:8px}
-  .qty button{width:32px;height:32px;border-radius:10px;border:1px solid var(--primary);background:transparent;color:var(--text);font-size:18px}
-  .bar{position:fixed;left:12px;right:12px;bottom:14px;z-index:9;display:none;align-items:center;justify-content:space-between;padding:14px 18px;border-radius:18px;
-       background:var(--primary);color:#fff;font-weight:700;box-shadow:0 8px 30px color-mix(in srgb,var(--primary) 60%,transparent);cursor:pointer}
+  .pic{flex:none;width:78px;height:78px;border-radius:12px;object-fit:cover;background:color-mix(in srgb,var(--muted) 15%,transparent)}
   .sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:none;align-items:flex-end}
   .sheet .in{background:var(--card);width:100%;max-height:80vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px}
   .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid color-mix(in srgb,var(--muted) 20%,transparent);font-size:15px}
@@ -103,21 +98,11 @@
 <footer id="foot"></footer>
 <div id="chatSlot"></div>
 
-<div class="bar" id="bar"><span id="barCount"></span><span id="barTotal"></span></div>
-<div class="sheet" id="sheet"><div class="in">
-  <h2 style="margin-top:0">Your order</h2>
-  <div id="list"></div>
-  <div class="row" style="font-weight:700;border:none"><span>Total</span><span id="sheetTotal"></span></div>
-  <a class="btn" id="wa" target="_blank">Send order on WhatsApp</a>
-  <button class="btn ghost" id="close">Keep browsing</button>
-  <div class="note">Or show this screen to your waiter.</div>
-</div></div>
-
 <div class="sheet" id="rwSheet"><div class="in" id="rwIn"></div></div>
 <div class="sheet" id="rvSheet"><div class="in" id="rvIn"></div></div>
 
 <script>
-const R = window.RESTAURANT, $ = id => document.getElementById(id), cart = {};
+const R = window.RESTAURANT, $ = id => document.getElementById(id);
 const money = n => R.currency + " " + n.toLocaleString("en-PK");
 // theme
 const s = document.documentElement.style, T = R.theme;
@@ -140,34 +125,12 @@ function render(q=""){
     const items = all.filter(x=>x.cat===ci && (!q || (x.name+" "+x.desc).toLowerCase().includes(q)));
     if(!items.length) return;
     html += `<section id="${slug(ci)}"><h2>${c.category}</h2>` + items.map(x=>`
-      <div class="item"><div class="t"><h3>${x.name}</h3><p>${x.desc||""}</p>
-        <span class="price">${money(x.price)}</span>${(x.tags||[]).map(t=>`<span class="badge">${badge(t)}</span>`).join("")}</div>
-        <div data-id="${x.id}">${ctrl(x.id)}</div></div>`).join("") + `</section>`;
+      <div class="item">${x.photo?`<img class="pic" src="${x.photo}" alt="" loading="lazy" onerror="this.remove()">`:""}<div class="t"><h3>${x.name}</h3><p>${x.desc||""}</p>
+        <span class="price">${money(x.price)}</span>${(x.tags||[]).map(t=>`<span class="badge">${badge(t)}</span>`).join("")}</div></div>`).join("") + `</section>`;
   });
   $("menu").innerHTML = html || `<div class="empty">Nothing found for "${q}"</div>`;
 }
-const ctrl = id => cart[id] ? `<div class="qty"><button data-a="-">−</button><b>${cart[id]}</b><button data-a="+">+</button></div>` : `<button class="add" data-a="+">+</button>`;
 
-document.addEventListener("click", e=>{
-  const b = e.target.closest("[data-a]"); if(!b) return;
-  const box = b.closest("[data-id]"), id = box.dataset.id;
-  cart[id] = (cart[id]||0) + (b.dataset.a==="+"?1:-1); if(cart[id]<=0) delete cart[id];
-  box.innerHTML = ctrl(id); update();
-});
-function update(){
-  const ids = Object.keys(cart), n = ids.reduce((a,i)=>a+cart[i],0);
-  const total = ids.reduce((a,i)=>a+cart[i]*all.find(x=>x.id===i).price,0);
-  $("bar").style.display = n ? "flex" : "none";
-  $("barCount").textContent = n + (n>1?" items":" item") + " · View order"; $("barTotal").textContent = money(total);
-  $("list").innerHTML = ids.map(i=>{const x=all.find(y=>y.id===i);return `<div class="row"><span>${cart[i]} × ${x.name}</span><span>${money(cart[i]*x.price)}</span></div>`}).join("");
-  $("sheetTotal").textContent = money(total);
-  const msg = "Order from menu:\n" + ids.map(i=>`${cart[i]} x ${all.find(y=>y.id===i).name}`).join("\n") + "\nTotal: " + money(total);
-  $("wa").href = "https://wa.me/" + R.whatsapp + "?text=" + encodeURIComponent(msg);
-  $("wa").style.display = R.whatsapp ? "block" : "none";
-}
-$("bar").onclick = ()=> $("sheet").style.display = "flex";
-$("close").onclick = ()=> $("sheet").style.display = "none";
-$("sheet").onclick = e=>{ if(e.target.id==="sheet") $("sheet").style.display="none"; };
 $("search").oninput = e=> render(e.target.value);
 
 // highlight current category while scrolling
