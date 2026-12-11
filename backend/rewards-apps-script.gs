@@ -59,6 +59,7 @@ function doPost(e) {
     lock.waitLock(20000);
     var d = JSON.parse((e && e.postData && e.postData.contents) || "{}");
     if (d.website) return json_({ ok: true, code: "THANKS" });   // spam bot trap
+    if (d.type === "feedback") return saveFeedback_(d);           // "How was your meal?" rating
 
     var name = clean_(d.name, 60);
     var phone = normPhone_(d.whatsapp);
@@ -107,6 +108,29 @@ function doPost(e) {
   } finally {
     try { lock.releaseLock(); } catch (x) {}
   }
+}
+
+// ---------- "How was your meal?" ratings -> "Feedback" tab ----------
+var FB_SHEET = "Feedback";
+var FB_HEADERS = ["Date", "Stars", "Comment", "Name", "WhatsApp"];
+
+function saveFeedback_(d) {
+  var stars = parseInt(d.stars, 10);
+  if (!(stars >= 1 && stars <= 5)) return fail_("Please choose 1 to 5 stars.");
+  var ss = SpreadsheetApp.getActive();
+  var sh = ss.getSheetByName(FB_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(FB_SHEET);
+    sh.getRange(1, 1, 1, FB_HEADERS.length).setValues([FB_HEADERS]).setFontWeight("bold").setBackground("#fef3c7");
+    sh.setFrozenRows(1);
+    sh.getRange(1, 5, sh.getMaxRows(), 1).setNumberFormat("@");
+    sh.getRange(2, 1, sh.getMaxRows() - 1, 1).setNumberFormat("d mmm yyyy, h:mm am/pm");
+    sh.setColumnWidth(1, 150); sh.setColumnWidth(2, 70); sh.setColumnWidth(3, 380);
+  }
+  var row = [new Date(), stars + " " + new Array(stars + 1).join("\u2B50"), clean_(d.comment, 500), clean_(d.name, 60), normPhone_(d.whatsapp)];
+  sh.getRange(sh.getLastRow() + 1, 1, 1, row.length).setValues([row]);
+  if (stars <= 3) sh.getRange(sh.getLastRow(), 1, 1, row.length).setBackground("#fee2e2");   // unhappy diners stand out in red
+  return json_({ ok: true });
 }
 
 // ---------- helpers ----------

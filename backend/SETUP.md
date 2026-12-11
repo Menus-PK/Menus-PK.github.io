@@ -48,6 +48,15 @@ pencil icon → Version: New version → Deploy**. The link stays the same.
 | Valid Until | last day the code can be used |
 | Status | "Not used" until the waiter redeems it |
 
+### The "Feedback" tab ("How was your meal?")
+Created automatically the first time a diner rates their meal.
+| Column | Meaning |
+|---|---|
+| Date | when they rated |
+| Stars | 1 to 5 stars. Rows with 1-3 stars turn **red** so the owner spots unhappy diners |
+| Comment | what they wrote (or the words they picked). "(sent to Google)" means they went on to post on Google |
+| Name, WhatsApp | filled in only if they had already joined rewards |
+
 Later steps (reminders, redemption, referral) add their own columns to the right only when they are switched on.
 Tip: to let the restaurant owner see their customers, click **Share** in the sheet and add their email as **Viewer**.
 Please don't rename or reorder the headings.
