@@ -300,8 +300,9 @@ render(); dispatchEvent(new Event("scroll"));
   box.onclick = e => { if(e.target === box) close(); };
   let stars = 0;
 
-  function send(comment){   // saves the rating in the restaurant's Google Sheet ("Feedback" tab)
-    const data = { type:"feedback", restaurant:R.id, stars, comment, name: me.name||"", whatsapp: me.phone||"" };
+  // saves the rating in the restaurant's Google Sheet ("Feedback" tab). Anonymous unless the diner adds their details.
+  function send(comment, name, phone){
+    const data = { type:"feedback", restaurant:R.id, stars, comment, name: name||"", whatsapp: phone||"" };
     if(!url) return Promise.resolve({ ok:true, demo:true });
     return fetch(url, { method:"POST", body: JSON.stringify(data) }).then(r=>r.json()).catch(()=>({ ok:false }));
   }
@@ -357,25 +358,32 @@ render(); dispatchEvent(new Event("scroll"));
     inn.innerHTML = `<div class="won f">
       <div style="font-size:40px">🙏</div>
       <h2 style="margin:6px 0 0">Sorry it wasn't perfect.</h2>
-      <div class="note" style="margin-top:4px">Please tell the manager what went wrong. This goes straight to ${esc(R.name)}, so they can fix it.</div>
+      <div class="note" style="margin-top:4px">Tell us what went wrong. It goes privately to ${esc(R.name)}'s owner, <b>without your name or number</b>.</div>
       <textarea id="rvT" rows="4" maxlength="500" placeholder="e.g. food was cold, waited too long…" style="margin-top:14px"></textarea>
+      <label class="ck"><input type="checkbox" id="rvK"> <span>I'd like the manager to contact me <span class="opt">(optional)</span></span></label>
+      <div id="rvD" style="display:none;text-align:left">
+        <label>Your name</label><input id="rvNm" maxlength="60" autocomplete="name" value="${esc(me.name||"")}">
+        <label>WhatsApp number</label><div class="ph"><span>+92</span><input id="rvPh" type="tel" inputmode="numeric" maxlength="14" placeholder="3001234567" value="${esc((me.phone||"").replace(/^\+92/,""))}"></div>
+      </div>
       <div class="err" id="rvE"></div>
-      <button class="btn" id="rvGo">Send to the manager</button>
+      <button class="btn" id="rvGo">Send privately</button>
       <a class="lnk" href="${esc(google)}" target="_blank" rel="noopener" id="rvPub">Or write a public review on Google</a></div>`;
+    $("rvK").onchange = e => { $("rvD").style.display = e.target.checked ? "block" : "none"; };
     $("rvPub").onclick = () => { send($("rvT").value.trim() + " (went to Google)"); done(); };
     $("rvGo").onclick = async () => {
-      const c = $("rvT").value.trim(), go = $("rvGo");
+      const c = $("rvT").value.trim(), go = $("rvGo"), want = $("rvK").checked;
       if(c.length < 3){ $("rvE").textContent = "Please write a few words."; return; }
-      go.disabled = true; go.textContent = "Sending…";
-      const res = await send(c);
-      done();
-      if(res.ok) return sorry(res.demo);
-      // could not save: let them send it on WhatsApp instead
-      const wa = (R.whatsapp ? "https://wa.me/" + R.whatsapp + "?text=" + encodeURIComponent("Feedback for " + R.name + " (" + stars + "/5): " + c) : "");
-      inn.innerHTML = `<div class="won"><h2>Almost done</h2><div class="note">Please tap below to send it to the manager on WhatsApp.</div>
-        ${wa ? `<a class="btn" href="${wa}" target="_blank" rel="noopener">Send on WhatsApp</a>` : ""}
-        <button class="btn ghost" id="rvOk">Close</button></div>`;
-      $("rvOk").onclick = close;
+      let nm = "", ph = "";
+      if(want){
+        nm = $("rvNm").value.trim(); ph = String($("rvPh").value).replace(/\D/g,"").replace(/^(0092|92|0)/,"");
+        if(!/^3\d{9}$/.test(ph)){ $("rvE").textContent = "Please enter a valid number, or untick the box to stay anonymous."; return; }
+        ph = "+92" + ph;
+      }
+      $("rvE").textContent = ""; go.disabled = true; go.textContent = "Sending…";
+      const res = await send(c, nm, ph);
+      if(res.ok){ done(); return sorry(res.demo); }
+      go.disabled = false; go.textContent = "Send privately";
+      $("rvE").textContent = "Could not send. Please check your internet and try again.";
     };
   }
 
