@@ -94,7 +94,7 @@ Added to the right of the Customers tab automatically. Nothing to type.
 | Referred By | the friend who invited this diner, e.g. "Ali Khan (SD-7K3Q)" |
 | Friend Rewards Used | how many bring-a-friend rewards this diner has already been given |
 
-A diner earns one friend reward for each invited friend who comes (uses their own reward or visits again).
+A diner earns one friend reward for each invited friend whose own reward code is redeemed by staff on the Redeem page. A friend who only signs up from home does not count.
 Giving a reward also counts as a visit.
 Tip: to let the restaurant owner see their customers, click **Share** in the sheet and add their email as **Viewer**.
 Please don't rename or reorder the headings.

@@ -224,7 +224,7 @@ render(); dispatchEvent(new Event("scroll"));
     .replace(/\{(\w+)\}/g, (m,k) => ({ restaurant:R.name, offer:W.offer, link: location.origin + location.pathname + "?ref=" + encodeURIComponent(code) })[k] ?? m));
   const friendBox = s => !refOn || !s || !s.code ? "" : `<div style="margin-top:16px;padding:14px;border-radius:14px;background:var(--bg);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent)">
       <div style="font-size:28px">🤝</div><b>Bring a friend, get ${esc(RF.friendReward || "a treat")}</b>
-      <div class="note" style="margin-top:4px">Send your link to friends. When a friend comes and uses their reward, you get ${esc(RF.friendReward || "a treat")}. Every friend counts!</div>
+      <div class="note" style="margin-top:4px">Send your link to friends. When a friend comes to the restaurant and uses their reward there, you get ${esc(RF.friendReward || "a treat")}. Every friend counts!</div>
       <a class="btn" style="background:#25d366;color:#05310f" href="${esc(shareUrl(s.code))}" target="_blank" rel="noopener">Share on WhatsApp</a></div>`;
   const esc = t => String(t||"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
   const saved = () => { try { return JSON.parse(localStorage.getItem(KEY)||"null"); } catch(e){ return null; } };

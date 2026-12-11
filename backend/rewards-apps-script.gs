@@ -361,7 +361,7 @@ function describe_(rows, i) {
   var friends = [], friendCame = 0;
   for (var k = 1; k < rows.length; k++) {
     if (String(rows[k][COL["Referred By"]]).indexOf("(" + code + ")") < 0) continue;
-    var came = /^used/i.test(String(rows[k][COL["Status"]])) || (parseInt(rows[k][COL["Visits"]], 10) || 1) > 1;
+    var came = /^used/i.test(String(rows[k][COL["Status"]]));   // only when staff redeemed the friend's own code
     friends.push({ name: String(rows[k][COL["Name"]]).split(" ")[0], came: came });
     if (came) friendCame++;
   }
