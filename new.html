@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add a restaurant – Menus PK</title>
+<meta name="robots" content="noindex">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f2f8;color:#1e1530;padding:16px 12px 80px;font-size:15px}
+  .wrap{max-width:640px;margin:0 auto}
+  h1{font-size:22px;margin:4px 0} .lead{color:#6b6480;font-size:14px;line-height:1.5;margin-bottom:14px}
+  details{background:#fff;border-radius:14px;margin-bottom:12px;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+  summary{padding:14px 16px;font-weight:800;font-size:16px;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+  summary::after{content:"▾";color:#8b5cf6} details[open] summary::after{content:"▴"}
+  .in{padding:0 16px 16px}
+  label{display:block;font-weight:700;font-size:13px;margin:12px 0 4px}
+  .hint{font-weight:400;color:#6b6480;font-size:12px;margin-top:3px;line-height:1.4}
+  input,textarea,select{width:100%;padding:11px 12px;border:1px solid #d9d4e6;border-radius:10px;font:inherit;background:#fbfaff;color:inherit}
+  textarea{min-height:70px;resize:vertical}
+  input[type=color]{height:46px;padding:4px;cursor:pointer}
+  input:focus,textarea:focus{outline:2px solid #8b5cf6;border-color:transparent}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .btn{display:inline-block;background:#8b5cf6;color:#fff;border:none;border-radius:10px;padding:12px 14px;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;text-align:center}
+  .btn.ghost{background:#ece9f5;color:#1e1530} .btn.small{padding:7px 10px;font-size:13px} .btn.red{background:#fde2e2;color:#9b1c1c}
+  .btn.wide{display:block;width:100%;margin-top:10px}
+  .themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+  .th{border:2px solid transparent;border-radius:12px;padding:10px 6px;font-size:12px;font-weight:700;cursor:pointer;text-align:center}
+  .th.on{border-color:#1e1530} .th i{display:inline-block;width:14px;height:14px;border-radius:50%;margin:0 2px;vertical-align:middle}
+  .cat{border:1px solid #e6e1f2;border-radius:12px;padding:10px;margin-top:12px;background:#fbfaff}
+  .cat > .top{display:flex;gap:8px;align-items:center} .cat > .top input{font-weight:800}
+  .item{border-top:1px dashed #e0dbec;padding-top:8px;margin-top:8px}
+  .item .r1{display:grid;grid-template-columns:1fr 92px 36px;gap:6px}
+  .item textarea{min-height:40px;margin-top:6px;font-size:14px}
+  .tags{display:flex;gap:12px;margin-top:6px;font-size:13px} .tags label{display:flex;gap:4px;align-items:center;margin:0;font-weight:600}
+  .tags input{width:auto}
+  .x{background:#fde2e2;color:#9b1c1c;border:none;border-radius:8px;font-weight:800;cursor:pointer;height:40px}
+  .chk{display:flex;gap:8px;align-items:center;font-weight:600;margin-top:10px} .chk input{width:auto;transform:scale(1.2)}
+  .err{background:#fde2e2;color:#9b1c1c;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px;line-height:1.5}
+  .ok{background:#dcfce7;color:#14532d;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px;line-height:1.5}
+  .step{display:flex;gap:10px;margin-top:14px;align-items:flex-start} .step b.n{flex:none;width:26px;height:26px;border-radius:50%;background:#8b5cf6;color:#fff;display:grid;place-items:center;font-size:13px}
+  .step > div{flex:1;line-height:1.45;font-size:14px}
+  #out{font-family:ui-monospace,monospace;font-size:11px;min-height:120px;margin-top:8px}
+  a{color:#6d28d9}
+  .pv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>➕ Add a restaurant</h1>
+  <p class="lead">Fill in the boxes, tap <b>Preview</b> to see it, then follow the 3 steps at the bottom to put it online.
+    Your answers are kept on this phone, so you can stop and come back later.</p>
+
+  <details id="editBox"><summary>✏️ Change a restaurant that is already online</summary><div class="in">
+    <label>Its web name (the part after menus-pk.github.io/)</label>
+    <div class="two" style="grid-template-columns:1fr auto"><input id="loadSlug" placeholder="e.g. shahi-dastarkhwan" autocapitalize="off"><button class="btn" id="loadBtn">Load</button></div>
+    <div id="loadMsg"></div>
+    <div class="hint" style="margin-top:10px">Or start a brand new one: <button class="btn small red" id="resetBtn">Clear the form</button></div>
+  </div></details>
+
+  <div id="form"></div>
+
+  <details open><summary>👀 Preview</summary><div class="in">
+    <div class="hint">See it exactly as diners, the owner and staff will. Nothing is saved, it's a demo.</div>
+    <div class="pv">
+      <button class="btn ghost" data-pv="/app/menu.html">🍽 Menu</button>
+      <button class="btn ghost" data-pv="/app/menu.html?review=1">⭐ Rate your meal</button>
+      <button class="btn ghost" data-pv="/app/owner.html?demo=1">🔒 Owner page</button>
+      <button class="btn ghost" data-pv="/app/redeem.html?demo=1">🎟 Staff page</button>
+    </div>
+  </div></details>
+
+  <details open><summary>🚀 Put it online (3 steps)</summary><div class="in">
+    <div id="check"></div>
+    <div id="steps"></div>
+  </div></details>
+</div>
+
+<script>
+const REPO = "https://github.com/menus-pk/menus-pk.github.io";
+const SITE = location.origin + "/";
+const $ = id => document.getElementById(id);
+const esc = t => String(t==null?"":t).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+
+const THEMES = {
+  "Royal purple": { background:"#0d0b14", card:"#17142a", primary:"#8b5cf6", accent:"#f5c542", text:"#f4f2ff", muted:"#a59fc4" },
+  "Spice red":    { background:"#140a0a", card:"#2a1414", primary:"#e23b3b", accent:"#f5c542", text:"#fff3ef", muted:"#c9a39b" },
+  "Emerald":      { background:"#08130f", card:"#122720", primary:"#10b981", accent:"#f5c542", text:"#eefcf6", muted:"#9cc5b6" },
+  "Saffron":      { background:"#140d05", card:"#2b1d0c", primary:"#f59e0b", accent:"#fde68a", text:"#fff8ec", muted:"#cdb48e" },
+  "Ocean blue":   { background:"#07101c", card:"#112238", primary:"#3b82f6", accent:"#fbbf24", text:"#eef5ff", muted:"#9fb3cf" },
+  "Light café":   { background:"#faf6f0", card:"#ffffff", primary:"#b45309", accent:"#d97706", text:"#2b2118", muted:"#7c6f62" }
+};
+const DEFAULT_MSGS = {
+  birthdayMessage: "Happy birthday week, {name}! 🎂 Come to {restaurant} any day this week and get {birthdayOffer} on us. Just show this message to the waiter. See you soon! Menu: {menu}",
+  comeBackMessage: "Assalam o Alaikum {name}! We miss you at {restaurant} 😊 Come by this week, we'd love to see you again. Menu: {menu}",
+  comeBackWithCode: "Assalam o Alaikum {name}! We miss you at {restaurant} 😊 Your reward is still waiting: {offer} with code {code} (valid until {validUntil}). Menu: {menu}",
+  shareMessage: "I found a great place to eat: {restaurant} 😋 Sign up with my link and get {offer}: {link}"
+};
+function blank(){
+  return {
+    id:"", name:"", tagline:"", logo:"", initials:"", address:"", phone:"", whatsapp:"", currency:"Rs.",
+    theme: Object.assign({}, THEMES["Royal purple"]), themeName:"Royal purple",
+    features:{ rewardForm:true, aiChat:false, reviewPrompt:true, referral:true },
+    rewards:{ sheetUrl:"", offer:"", details:"Valid for 30 days. One per person. Dine-in only.", codePrefix:"", emailRequired:false, autoOpen:true },
+    review:{ googleUrl:"", askAfterMinutes:40, quickWords:["Tasty food","Friendly staff","Fast service","Clean place","Good value"] },
+    reminders:{ comeBackDays:7, birthdayOffer:"a free dessert", birthdayMessage:DEFAULT_MSGS.birthdayMessage, comeBackMessage:DEFAULT_MSGS.comeBackMessage, comeBackWithCode:DEFAULT_MSGS.comeBackWithCode },
+    referral:{ friendReward:"", shareMessage:DEFAULT_MSGS.shareMessage },
+    menu:[{ category:"Starters", items:[{ name:"", desc:"", price:"", tags:[] }] }],
+    _mode:"new", _auto:{ id:true, initials:true, codePrefix:true }
+  };
+}
+let C;
+try { C = JSON.parse(localStorage.getItem("builder:draft")||"null"); } catch(e){}
+if (!C || !C.menu) C = blank();
+const save = () => { localStorage.setItem("builder:draft", JSON.stringify(C)); refreshSteps(); };
+
+// ---------- helpers ----------
+const get = (p) => p.split(".").reduce((o,k)=>o==null?o:o[k], C);
+const set = (p, v) => { const ks = p.split("."), last = ks.pop(); ks.reduce((o,k)=>o[k], C)[last] = v; };
+const slugify = s => String(s).toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g,"").replace(/[\s_]+/g,"-").replace(/[^a-z0-9-]/g,"").replace(/-+/g,"-").replace(/^-|-$/g,"");
+const initialsOf = s => (String(s).match(/[A-Za-z0-9]+/g)||[]).slice(0,2).map(w=>w[0].toUpperCase()).join("") || "R";
+function waDigits(v){
+  let d = String(v||"").replace(/\D/g,"");
+  if (d.startsWith("0092")) d = d.slice(2);
+  if (d.startsWith("0")) d = "92" + d.slice(1);
+  if (/^3\d{9}$/.test(d)) d = "92" + d;
+  return d;
+}
+
+// ---------- form ----------
+function field(p, label, hint, opts={}){
+  const v = get(p), t = opts.type || "text";
+  const ctl = t === "area" ? `<textarea data-k="${p}" placeholder="${esc(opts.ph||"")}">${esc(v)}</textarea>`
+    : t === "check" ? "" : `<input data-k="${p}" type="${t}" value="${esc(v)}" placeholder="${esc(opts.ph||"")}" ${opts.attrs||""}>`;
+  if (t === "check") return `<label class="chk"><input type="checkbox" data-k="${p}" ${v?"checked":""}> ${label}</label>${hint?`<div class="hint">${hint}</div>`:""}`;
+  return `<label>${label}</label>${ctl}${hint?`<div class="hint">${hint}</div>`:""}`;
+}
+function sec(title, body, open){ return `<details ${open?"open":""}><summary>${title}</summary><div class="in">${body}</div></details>`; }
+
+let openState = [true,false,false,false,false,true];
+function renderForm(){
+  $("form").querySelectorAll(":scope > details").forEach((d,i)=>openState[i] = d.open);
+  const th = Object.entries(THEMES).map(([n,t])=>`<div class="th ${C.themeName===n?"on":""}" data-theme="${esc(n)}" style="background:${t.background};color:${t.text}">
+      <i style="background:${t.primary}"></i><i style="background:${t.accent}"></i><br>${esc(n)}</div>`).join("");
+  $("form").innerHTML =
+  sec("1. 🏠 Restaurant details",
+    field("name","Restaurant name *","", {ph:"e.g. Karachi Grill House"}) +
+    field("tagline","Short line under the name","", {ph:"e.g. Best BBQ in Clifton"}) +
+    field("address","Address","", {ph:"e.g. Khayaban-e-Ittehad, DHA, Karachi"}) +
+    field("whatsapp","Restaurant WhatsApp number *","For the order button. Any format is fine, e.g. 0300 1234567", {type:"tel", ph:"0300 1234567"}) +
+    field("phone","Phone number to show (optional)","Leave empty to show the WhatsApp number.", {type:"tel"}) +
+    `<details style="box-shadow:none;background:#fbfaff;margin-top:12px"><summary style="font-size:14px">More (web name, logo, money sign)</summary><div class="in">` +
+      field("id","Web name","Used in the link: menus-pk.github.io/<b>web-name</b>/ . Small letters, numbers and - only. Filled in for you.", {attrs:'autocapitalize="off"'}) +
+      field("initials","Initials (shown if there is no logo)","") +
+      field("logo","Logo picture link (optional)","A link to a picture that starts with https://. Leave empty to show the initials.") +
+      field("currency","Money sign","") +
+    `</div></details>`, true) +
+  sec("2. 🎨 Colours",
+    `<div class="hint">Tap a style. You can change the two main colours below it.</div><div class="themes">${th}</div>
+     <div class="two"><div><label>Main colour</label><input type="color" data-k="theme.primary" value="${esc(C.theme.primary)}"></div>
+     <div><label>Prices colour</label><input type="color" data-k="theme.accent" value="${esc(C.theme.accent)}"></div></div>`) +
+  sec("3. 🎁 Sign-up reward",
+    field("rewards.offer","What a new customer gets *","Shown on the sign-up box and the staff page.", {ph:"e.g. Free cold drink on your next visit"}) +
+    field("rewards.details","Small print","") +
+    field("rewards.sheetUrl","Google Sheet link (ends with /exec)","From the restaurant's own copy of the sheet (see the guide). Leave empty for now = demo, nothing is saved.", {attrs:'autocapitalize="off"', ph:"https://script.google.com/macros/s/…/exec"}) +
+    field("rewards.codePrefix","Code letters","Every reward code starts with these, e.g. KG-7K3Q. Filled in for you.", {attrs:'autocapitalize="characters"'}) +
+    field("rewards.emailRequired","Customer must type an email","Off = email is optional (recommended).", {type:"check"}) +
+    field("rewards.autoOpen","Show the sign-up box by itself on the first visit","", {type:"check"})) +
+  sec("4. ⭐ Google reviews",
+    field("review.googleUrl","Google review link","Owner gets it from Google Business Profile → <b>Ask for reviews</b> → copy link. Leave empty for now if they don't have it.", {attrs:'autocapitalize="off"', ph:"https://g.page/r/…/review"}) +
+    field("review.askAfterMinutes","Ask \"How was your meal?\" after (minutes)","When the diner opens the menu again this long after first scanning.", {type:"number"}) +
+    `<label>Quick words for happy diners</label><input data-list="review.quickWords" value="${esc((C.review.quickWords||[]).join(", "))}"><div class="hint">Separate with commas.</div>`) +
+  sec("5. 🎂 Reminders and bring a friend",
+    field("reminders.birthdayOffer","Birthday treat *","", {ph:"e.g. a free dessert"}) +
+    field("reminders.comeBackDays","Send \"we miss you\" after (days without a visit)","", {type:"number"}) +
+    field("referral.friendReward","Reward for each friend they bring *","", {ph:"e.g. a free Doodh Patti Chai"}) +
+    `<details style="box-shadow:none;background:#fbfaff;margin-top:12px"><summary style="font-size:14px">Change the WhatsApp messages (optional)</summary><div class="in">
+      <div class="hint">Words in {curly brackets} are filled in automatically: {name}, {restaurant}, {menu}, {birthdayOffer}, {offer}, {code}, {validUntil}, {link}. Keep them as they are.</div>` +
+      field("reminders.birthdayMessage","Birthday message","",{type:"area"}) +
+      field("reminders.comeBackMessage","We miss you message","",{type:"area"}) +
+      field("reminders.comeBackWithCode","We miss you (reward not used yet)","",{type:"area"}) +
+      field("referral.shareMessage","Message diners share with friends","",{type:"area"}) +
+    `</div></details>`) +
+  sec("6. 📋 Menu", `<div class="hint">Add each section (Starters, BBQ, Drinks…) and its dishes. Prices are numbers only.</div>
+     <div id="menuEd"></div>
+     <button class="btn ghost wide" id="addCat">+ Add a section</button>
+     <details style="box-shadow:none;background:#fbfaff;margin-top:12px"><summary style="font-size:14px">⚡ Fast way: paste a whole menu as text</summary><div class="in">
+       <div class="hint">One dish per line with its price at the end, e.g. <b>Chicken Karahi 1450</b>. A line with no price starts a new section, e.g. <b>BBQ</b>. This <u>replaces</u> the menu above.</div>
+       <textarea id="bulk" style="min-height:140px" placeholder="Starters&#10;Chicken Samosa 350&#10;Aloo Pakora 300&#10;BBQ&#10;Chicken Tikka 650"></textarea>
+       <button class="btn wide" id="bulkBtn">Use this text as the menu</button><div id="bulkMsg"></div>
+     </div></details>`, true);
+  $("form").querySelectorAll(":scope > details").forEach((d,i)=>d.open = !!openState[i]);
+  renderMenu();
+}
+
+function renderMenu(){
+  $("menuEd").innerHTML = C.menu.map((c,ci)=>`<div class="cat">
+    <div class="top"><input data-c="${ci}" value="${esc(c.category)}" placeholder="Section name, e.g. BBQ"><button class="x" data-delc="${ci}" title="Delete section" style="width:40px">✕</button></div>
+    ${c.items.map((it,ii)=>`<div class="item">
+      <div class="r1"><input data-i="${ci}.${ii}.name" value="${esc(it.name)}" placeholder="Dish name"><input data-i="${ci}.${ii}.price" value="${esc(it.price)}" placeholder="Price" inputmode="numeric"><button class="x" data-deli="${ci}.${ii}" title="Delete dish">✕</button></div>
+      <textarea data-i="${ci}.${ii}.desc" placeholder="Short description (optional)">${esc(it.desc||"")}</textarea>
+      <div class="tags">${["popular","spicy","veg"].map(t=>`<label><input type="checkbox" data-tag="${ci}.${ii}.${t}" ${(it.tags||[]).includes(t)?"checked":""}> ${({popular:"⭐ Popular",spicy:"🌶 Spicy",veg:"🥦 Veg"})[t]}</label>`).join("")}</div>
+    </div>`).join("")}
+    <button class="btn ghost small" data-addi="${ci}" style="margin-top:8px">+ Add a dish</button></div>`).join("");
+}
+
+// ---------- events ----------
+document.addEventListener("input", e => {
+  const el = e.target;
+  if (el.dataset.k){
+    const p = el.dataset.k;
+    let v = el.type === "checkbox" ? el.checked : el.type === "number" ? (el.value === "" ? "" : Number(el.value)) : el.value;
+    set(p, v);
+    if (p === "name"){
+      if (C._auto.id && C._mode === "new") setVal("id", slugify(v));
+      if (C._auto.initials) setVal("initials", initialsOf(v));
+      if (C._auto.codePrefix) setVal("rewards.codePrefix", initialsOf(v));
+    }
+    if (p === "id") C._auto.id = false;
+    if (p === "initials") C._auto.initials = false;
+    if (p === "rewards.codePrefix") C._auto.codePrefix = false;
+    if (p === "theme.primary" || p === "theme.accent"){ C.themeName = ""; document.querySelectorAll(".th").forEach(t=>t.classList.remove("on")); }
+  }
+  if (el.dataset.list) set(el.dataset.list, el.value.split(",").map(s=>s.trim()).filter(Boolean));
+  if (el.dataset.c != null) C.menu[+el.dataset.c].category = el.value;
+  if (el.dataset.i){ const [ci,ii,k] = el.dataset.i.split("."); C.menu[ci].items[ii][k] = el.value; }
+  if (el.dataset.tag){
+    const [ci,ii,t] = el.dataset.tag.split("."), it = C.menu[ci].items[ii];
+    it.tags = (it.tags||[]).filter(x=>x!==t); if (el.checked) it.tags.push(t);
+  }
+  save();
+});
+function setVal(p, v){ set(p, v); const el = document.querySelector(`[data-k="${p}"]`); if (el) el.value = v; }
+
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-theme],[data-addi],[data-deli],[data-delc],[data-pv],#addCat,#bulkBtn,#loadBtn,#resetBtn,#copyBtn");
+  if (!el) return;
+  if (el.dataset.theme){ C.themeName = el.dataset.theme; C.theme = Object.assign({}, THEMES[C.themeName]); save(); renderForm(); return; }
+  if (el.dataset.addi != null){ C.menu[+el.dataset.addi].items.push({name:"",desc:"",price:"",tags:[]}); save(); renderMenu(); return; }
+  if (el.dataset.deli){ const [ci,ii] = el.dataset.deli.split(".").map(Number); C.menu[ci].items.splice(ii,1); save(); renderMenu(); return; }
+  if (el.dataset.delc != null){
+    if (el.dataset.sure !== "1"){ el.dataset.sure = "1"; el.textContent = "Sure?"; el.style.width = "64px"; return; }
+    C.menu.splice(+el.dataset.delc,1); save(); renderMenu(); return;
+  }
+  if (el.id === "addCat"){ C.menu.push({category:"",items:[{name:"",desc:"",price:"",tags:[]}]}); save(); renderMenu(); return; }
+  if (el.id === "bulkBtn") return bulk();
+  if (el.id === "loadBtn") return loadExisting();
+  if (el.id === "resetBtn"){
+    if (el.dataset.sure !== "1"){ el.dataset.sure = "1"; el.textContent = "Tap again to clear everything"; return; }
+    C = blank(); save(); renderForm(); $("loadMsg").innerHTML = `<div class="ok">Form cleared. Start a new restaurant below.</div>`; return;
+  }
+  if (el.id === "copyBtn") return copyConfig(el);
+  if (el.dataset.pv){
+    localStorage.setItem("builder:preview", JSON.stringify(toConfig()));
+    window.open(el.dataset.pv, "_blank");
+  }
+});
+
+function bulk(){
+  const lines = $("bulk").value.split(/\n/).map(s=>s.trim()).filter(Boolean);
+  const menu = []; let cur = null;
+  lines.forEach(l => {
+    const m = l.match(/^(.*?)[\s:=\-–|]*(?:rs\.?\s*)?(\d[\d,]*)\s*(?:\/-|rs\.?)?$/i);
+    if (m && m[1].trim()){
+      if (!cur){ cur = {category:"Menu", items:[]}; menu.push(cur); }
+      cur.items.push({ name:m[1].trim(), desc:"", price:m[2].replace(/,/g,""), tags:[] });
+    } else { cur = { category:l.replace(/[:\-]+$/,"").trim(), items:[] }; menu.push(cur); }
+  });
+  const kept = menu.filter(c=>c.items.length);
+  if (!kept.length){ $("bulkMsg").innerHTML = `<div class="err">No dishes found. Each dish needs a price at the end of its line.</div>`; return; }
+  C.menu = kept; save(); renderMenu();
+  $("bulkMsg").innerHTML = `<div class="ok">Done: ${kept.length} sections, ${kept.reduce((n,c)=>n+c.items.length,0)} dishes. Add descriptions above if you like.</div>`;
+}
+
+function loadExisting(){
+  const slug = slugify($("loadSlug").value);
+  if (!slug) return;
+  $("loadMsg").innerHTML = `<div class="hint">Loading…</div>`;
+  const old = window.RESTAURANT; delete window.RESTAURANT;
+  const s = document.createElement("script"); s.src = "/" + slug + "/config.js?v=" + Date.now();
+  s.onload = () => {
+    const R = window.RESTAURANT; window.RESTAURANT = old;
+    if (!R){ $("loadMsg").innerHTML = `<div class="err">Couldn't read that restaurant.</div>`; return; }
+    const b = blank();
+    C = Object.assign(b, R, {
+      theme: Object.assign({}, b.theme, R.theme), features: Object.assign({}, b.features, R.features),
+      rewards: Object.assign({}, b.rewards, R.rewards), review: Object.assign({}, b.review, R.review),
+      reminders: Object.assign({}, b.reminders, R.reminders), referral: Object.assign({}, b.referral, R.referral),
+      menu: (R.menu||[]).map(c=>({ category:c.category, items:(c.items||[]).map(i=>({ name:i.name||"", desc:i.desc||"", price:i.price==null?"":String(i.price), tags:i.tags||[] })) })),
+      id: slug, _mode:"edit", _auto:{ id:false, initials:false, codePrefix:false }
+    });
+    C.themeName = (Object.entries(THEMES).find(([n,t])=>t.primary===C.theme.primary && t.background===C.theme.background)||[""])[0];
+    save(); renderForm();
+    $("loadMsg").innerHTML = `<div class="ok">Loaded <b>${esc(C.name)}</b>. Make your changes below, then do the steps at the bottom.</div>`;
+  };
+  s.onerror = () => { window.RESTAURANT = old; $("loadMsg").innerHTML = `<div class="err">No restaurant called "${esc(slug)}" is online. Check the spelling.</div>`; };
+  document.head.appendChild(s);
+}
+
+// ---------- output ----------
+function toConfig(){
+  const c = JSON.parse(JSON.stringify(C));
+  c.whatsapp = waDigits(c.whatsapp);
+  if (!c.phone && c.whatsapp) c.phone = "+" + c.whatsapp.replace(/^(\d{2})(\d{3})(\d+)$/, "$1 $2 $3");
+  c.id = c.id || slugify(c.name);
+  c.initials = c.initials || initialsOf(c.name);
+  c.rewards.codePrefix = (c.rewards.codePrefix || c.initials).toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,4) || "R";
+  c.review.askAfterMinutes = Number(c.review.askAfterMinutes) || 40;
+  c.reminders.comeBackDays = Number(c.reminders.comeBackDays) || 7;
+  c.menu = c.menu.map(cat=>({ category:(cat.category||"").trim() || "Menu",
+    items: cat.items.filter(i=>(i.name||"").trim()).map(i=>{ const o = { name:i.name.trim(), desc:(i.desc||"").trim(), price:Number(String(i.price).replace(/[^\d.]/g,""))||0 }; if (i.tags && i.tags.length) o.tags = i.tags; return o; }) }))
+    .filter(cat=>cat.items.length);
+  delete c.themeName; delete c._mode; delete c._auto;
+  return c;
+}
+function problems(c){
+  const p = [];
+  if (!c.name.trim()) p.push("Type the restaurant name (section 1).");
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(c.id)) p.push("The web name can only have small letters, numbers and - (section 1 → More).");
+  if (["app","new","index","404"].includes(c.id)) p.push("Pick another web name, \"" + c.id + "\" is reserved.");
+  if (!/^92\d{10}$/.test(c.whatsapp)) p.push("Check the WhatsApp number (section 1). It should look like 0300 1234567.");
+  if (!c.rewards.offer.trim()) p.push("Type what a new customer gets (section 3).");
+  if (c.rewards.sheetUrl && !/^https:\/\/script\.google\.com\/.+\/exec$/.test(c.rewards.sheetUrl.trim())) p.push("The Google Sheet link should start with https://script.google.com/ and end with /exec (section 3).");
+  if (!c.reminders.birthdayOffer.trim()) p.push("Type the birthday treat (section 5).");
+  if (!c.referral.friendReward.trim()) p.push("Type the bring-a-friend reward (section 5).");
+  if (!c.menu.length) p.push("Add at least one dish with a name (section 6).");
+  C.menu.forEach(cat=>cat.items.forEach(i=>{ if ((i.name||"").trim() && !/^\s*\d[\d,]*(\.\d+)?\s*$/.test(String(i.price))) p.push(`Give "${i.name.trim()}" a price in numbers (section 6).`); }));
+  return p;
+}
+const J = v => JSON.stringify(v);
+function configText(c){
+  const t = c.theme, w = c.rewards, r = c.review, m = c.reminders, f = c.referral;
+  return `// =====================================================================
+//  RESTAURANT SETTINGS for ${c.name}
+//  Made with the "Add a restaurant" form: ${SITE}new.html
+//  Easiest way to change it: open that form, "Change a restaurant that is already online", type ${c.id}
+// =====================================================================
+window.RESTAURANT = {
+  id: ${J(c.id)},           // web name, same as the folder name
+  name: ${J(c.name)},
+  tagline: ${J(c.tagline||"")},
+  logo: ${J(c.logo||"")},              // picture link, or "" to show the initials
+  initials: ${J(c.initials)},
+  address: ${J(c.address||"")},
+  phone: ${J(c.phone||"")},
+  whatsapp: ${J(c.whatsapp)},          // numbers only, no + or spaces
+  currency: ${J(c.currency||"Rs.")},
+
+  theme: {
+    background: ${J(t.background)},   // page background
+    card: ${J(t.card)},         // item boxes
+    primary: ${J(t.primary)},      // main colour (buttons, glow)
+    accent: ${J(t.accent)},       // prices and highlights
+    text: ${J(t.text)},         // main text
+    muted: ${J(t.muted)}         // small grey text
+  },
+
+  features: { rewardForm: ${!!c.features.rewardForm}, aiChat: false, reviewPrompt: ${!!c.features.reviewPrompt}, referral: ${!!c.features.referral} },
+
+  // ---------------- REWARD SIGN-UP ----------------
+  rewards: {
+    sheetUrl: ${J((w.sheetUrl||"").trim())},   // this restaurant's own Google Sheet link (ends with /exec); "" = demo
+    offer: ${J(w.offer)},
+    details: ${J(w.details||"")},
+    codePrefix: ${J(w.codePrefix)},
+    emailRequired: ${!!w.emailRequired},
+    autoOpen: ${w.autoOpen !== false}
+  },
+
+  // ---------------- GOOGLE REVIEW (after the meal) ----------------
+  review: {
+    googleUrl: ${J((r.googleUrl||"").trim())},   // "" = demo (opens Google Maps search)
+    askAfterMinutes: ${r.askAfterMinutes},
+    quickWords: ${J(r.quickWords||[])}
+  },
+
+  // ---------------- REMINDERS (owner page: owner.html) ----------------
+  reminders: {
+    comeBackDays: ${m.comeBackDays},
+    birthdayOffer: ${J(m.birthdayOffer)},
+    birthdayMessage: ${J(m.birthdayMessage)},
+    comeBackMessage: ${J(m.comeBackMessage)},
+    comeBackWithCode: ${J(m.comeBackWithCode)}
+  },
+
+  // ---------------- BRING A FRIEND + REDEEM (staff page: redeem.html) ----------------
+  referral: {
+    friendReward: ${J(f.friendReward)},
+    shareMessage: ${J(f.shareMessage)}
+  },
+
+  // ---------------- MENU ----------------  tags: "spicy", "veg", "popular"
+  menu: [
+${c.menu.map(cat=>`    { category: ${J(cat.category)}, items: [
+${cat.items.map(i=>`      { name: ${J(i.name)}, desc: ${J(i.desc)}, price: ${i.price}${i.tags?`, tags: ${J(i.tags)}`:""} }`).join(",\n")}
+    ]}`).join(",\n")}
+  ]
+};
+`;
+}
+
+let lastText = "";
+function refreshSteps(){
+  const c = toConfig(), p = problems(c);
+  if (p.length){
+    $("check").innerHTML = `<div class="err"><b>Almost there. Please fix:</b><br>• ${p.map(esc).join("<br>• ")}</div>`;
+    $("steps").innerHTML = ""; lastText = ""; return;
+  }
+  lastText = configText(c);
+  const isEdit = C._mode === "edit", live = SITE + c.id + "/";
+  const enc = encodeURIComponent(lastText);
+  const gh = isEdit ? `${REPO}/edit/main/${c.id}/config.js`
+    : `${REPO}/new/main?filename=${encodeURIComponent(c.id + "/config.js")}` + (enc.length < 6000 ? `&value=${enc}` : "");
+  if (!isEdit) dupCheck(c.id);
+  $("check").innerHTML = `<div class="ok">✅ Everything is filled in.${c.rewards.sheetUrl ? "" : " (No Google Sheet link yet: it will run as a demo until you add one.)"}</div>`;
+  $("steps").innerHTML = `
+    <div class="step"><b class="n">1</b><div><b>Copy the settings.</b>
+      <button class="btn wide" id="copyBtn">📋 Copy settings</button>
+      <details style="box-shadow:none;margin-top:6px"><summary style="font-size:13px;padding:6px 0">Show the settings text</summary><textarea id="out" readonly>${esc(lastText)}</textarea></details></div></div>
+    <div class="step"><b class="n">2</b><div><b>Save it on GitHub.</b> ${isEdit
+      ? `The page opens the current settings. Tap inside the big box, <b>select all</b> and delete, then <b>paste</b>. Tap <b>Commit changes…</b> → <b>Commit changes</b>.`
+      : `The page opens with the name <b>${esc(c.id)}/config.js</b> already filled in. If the big box is empty, tap inside it and <b>paste</b>. Tap <b>Commit changes…</b> → <b>Commit changes</b>.`}
+      <a class="btn wide" href="${esc(gh)}" target="_blank" rel="noopener">Open GitHub</a></div></div>
+    <div class="step"><b class="n">3</b><div><b>Wait 2 minutes</b>, then open it:<br><a href="${esc(live)}" target="_blank" rel="noopener">${esc(live)}</a>
+      <a class="btn ghost wide" href="${esc(live + "qr.html")}" target="_blank" rel="noopener">🖨 Get the 4 QR codes</a></div></div>`;
+}
+let dupT;
+function dupCheck(id){
+  clearTimeout(dupT);
+  dupT = setTimeout(() => fetch("/" + id + "/config.js?v=" + Date.now(), { method:"HEAD" }).then(r => {
+    if (r.ok && toConfig().id === id && C._mode !== "edit")
+      $("check").innerHTML = `<div class="err">A restaurant called <b>${esc(id)}</b> is already online. Change the web name (section 1 → More), or load it at the top to change it.</div>`;
+  }).catch(()=>{}), 600);
+}
+async function copyConfig(btn){
+  try { await navigator.clipboard.writeText(lastText); }
+  catch(e){ const d = btn.parentNode.querySelector("details"); d.open = true; const o = $("out"); o.focus(); o.select(); document.execCommand("copy"); }
+  btn.textContent = "✅ Copied! Now do step 2";
+}
+
+renderForm(); refreshSteps();
+</script>
+</body>
+</html>

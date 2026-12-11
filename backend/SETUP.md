@@ -2,6 +2,9 @@
 
 Do this **once for each restaurant**. Each restaurant gets its own Google Sheet, so its customer list stays private.
 
+> **Quicker way for a new restaurant:** make a copy of a clean template sheet (File → Make a copy) instead of pasting the script,
+> then fill in the form at https://menus-pk.github.io/new.html. The full plain guide is in **GUIDE.md**.
+
 ## A. Make the sheet
 1. Open **sheets.google.com** (sign in with your Google account).
 2. Click **Blank spreadsheet** (the big **+**).
