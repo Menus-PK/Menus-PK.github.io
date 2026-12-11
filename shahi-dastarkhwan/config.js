@@ -26,7 +26,7 @@ window.RESTAURANT = {
   },
 
   // Switch features on/off (true / false)
-  features: { rewardForm: true, aiChat: false, reviewPrompt: true },
+  features: { rewardForm: true, aiChat: false, reviewPrompt: true, referral: true },
 
   // ---------------- REWARD SIGN-UP ----------------
   rewards: {
@@ -60,6 +60,14 @@ window.RESTAURANT = {
     comeBackMessage: "Assalam o Alaikum {name}! We miss you at {restaurant} 😊 Come by this week, we'd love to see you again. Menu: {menu}",
     // used instead when their reward code is still unused and valid
     comeBackWithCode: "Assalam o Alaikum {name}! We miss you at {restaurant} 😊 Your reward is still waiting: {offer} with code {code} (valid until {validUntil}). Menu: {menu}"
+  },
+
+  // ---------------- BRING A FRIEND + REDEEM (staff page: redeem.html) ----------------
+  // Diners share their own link on WhatsApp. The friend gets the normal reward above.
+  // When the friend comes and uses their code, the diner earns friendReward (staff gives it on redeem.html).
+  referral: {
+    friendReward: "a free Doodh Patti Chai",   // what the diner gets for EACH friend who comes
+    shareMessage: "I found a great place to eat: {restaurant} 😋 Sign up with my link and get {offer}: {link}"
   },
 
   // ---------------- MENU ----------------

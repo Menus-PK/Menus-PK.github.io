@@ -182,7 +182,14 @@ render(); dispatchEvent(new Event("scroll"));
   const F = R.features||{}, W = R.rewards||{}; if(!F.rewardForm) return;
   const slot = $("rewardSlot"), box = $("rwSheet"), inn = $("rwIn");
   const KEY = "rw:" + (R.id||R.name), url = W.sheetUrl || "";
-  const ref = new URLSearchParams(location.search).get("ref") || "";
+  const ref = (new URLSearchParams(location.search).get("ref") || "").slice(0, 12);
+  const RF = R.referral || {}, refOn = !!F.referral;
+  const shareUrl = code => "https://wa.me/?text=" + encodeURIComponent(String(RF.shareMessage || "Try {restaurant}! Get {offer} with my link: {link}")
+    .replace(/\{(\w+)\}/g, (m,k) => ({ restaurant:R.name, offer:W.offer, link: location.origin + location.pathname + "?ref=" + encodeURIComponent(code) })[k] ?? m));
+  const friendBox = s => !refOn || !s || !s.code ? "" : `<div style="margin-top:16px;padding:14px;border-radius:14px;background:var(--bg);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent)">
+      <div style="font-size:28px">🤝</div><b>Bring a friend, get ${esc(RF.friendReward || "a treat")}</b>
+      <div class="note" style="margin-top:4px">Send your link to friends. When a friend comes and uses their reward, you get ${esc(RF.friendReward || "a treat")}. Every friend counts!</div>
+      <a class="btn" style="background:#25d366;color:#05310f" href="${esc(shareUrl(s.code))}" target="_blank" rel="noopener">Share on WhatsApp</a></div>`;
   const esc = t => String(t||"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
   const saved = () => { try { return JSON.parse(localStorage.getItem(KEY)||"null"); } catch(e){ return null; } };
   const open = () => { box.style.display = "flex"; }, close = () => { box.style.display = "none"; };
@@ -191,10 +198,12 @@ render(); dispatchEvent(new Event("scroll"));
 
   function banner(){
     const s = saved();
-    slot.innerHTML = s
+    slot.innerHTML = s && s.used && refOn
+      ? `<div class="rw" id="rwB"><div class="g">🤝</div><div class="t"><b>Bring a friend</b><small>Get ${esc(RF.friendReward || "a treat")} for every friend who comes</small></div><div class="go">Share</div></div>`
+      : s
       ? `<div class="rw" id="rwB"><div class="g">🎁</div><div class="t"><small>Your reward code</small><code>${esc(s.code)}</code><small style="display:block">${esc(s.reward)}</small></div><div class="go">Show</div></div>`
       : `<div class="rw" id="rwB"><div class="g">🎁</div><div class="t"><b>${esc(W.offer)}</b><small>Join our rewards in 20 seconds</small></div><div class="go">Claim</div></div>`;
-    $("rwB").onclick = () => { s ? showCode(s) : form(); open(); };
+    $("rwB").onclick = () => { s && s.used && refOn ? showFriend(s) : s ? showCode(s) : form(); open(); };
   }
 
   function form(){
@@ -203,6 +212,7 @@ render(); dispatchEvent(new Event("scroll"));
       .map((m,i)=>`<option value="${i+1}">${m}</option>`).join("");
     inn.innerHTML = `<form class="f" id="rwF" novalidate>
       <div style="text-align:center;font-size:40px">🎁</div>
+      ${ref && refOn ? '<div class="note" style="margin:0 0 4px;color:var(--accent);font-size:14px;font-weight:700">🤝 Your friend invited you!</div>' : ""}
       <h2 style="margin:4px 0 2px;text-align:center">${esc(W.offer)}</h2>
       <div class="note" style="margin-top:0">${esc(W.details)}</div>
       <label>Your name</label><input name="name" autocomplete="name" maxlength="60" placeholder="e.g. Ali Khan">
@@ -270,7 +280,13 @@ render(); dispatchEvent(new Event("scroll"));
       <b>${esc(s.reward)}</b>
       <div class="note">Show this code to your waiter${s.expires ? " · valid until " + esc(s.expires) : ""}.<br>Tip: take a screenshot.</div>
       ${s.demo ? '<div class="note" style="color:#ffb36b">Demo mode: this code is not saved yet.</div>' : ""}
-      <button class="btn" type="button" id="rwOk">Show me the menu</button></div>`;
+      ${friendBox(s)}
+      <button class="btn ghost" type="button" id="rwOk">Show me the menu</button></div>`;
+    $("rwOk").onclick = close;
+  }
+  function showFriend(s){
+    inn.innerHTML = `<div class="won"><div class="note" style="margin-top:0">Your reward ${esc(s.code)} has been used. Thanks for visiting!</div>
+      ${friendBox(s)}<button class="btn ghost" type="button" id="rwOk">Show me the menu</button></div>`;
     $("rwOk").onclick = close;
   }
 
@@ -280,7 +296,8 @@ render(); dispatchEvent(new Event("scroll"));
     const s = saved();
     if(!s || !s.phone || s.demo || !url || Date.now() - (s.seen||0) < 6*3600e3) return;
     s.seen = Date.now(); localStorage.setItem(KEY, JSON.stringify(s));
-    fetch(url, { method:"POST", body: JSON.stringify({ type:"visit", restaurant:R.id, whatsapp:s.phone }) }).catch(()=>{});
+    fetch(url, { method:"POST", body: JSON.stringify({ type:"visit", restaurant:R.id, whatsapp:s.phone }) })
+      .then(r=>r.json()).then(r=>{ if(r && r.used && !s.used){ s.used = true; localStorage.setItem(KEY, JSON.stringify(s)); banner(); } }).catch(()=>{});
   })();
   if(W.autoOpen && !saved() && !/[?&]review=/.test(location.search) && !sessionStorage.getItem(KEY+":seen")){
     sessionStorage.setItem(KEY+":seen","1");

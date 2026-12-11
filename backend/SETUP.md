@@ -75,6 +75,23 @@ Added to the right of the Customers tab automatically. Nothing to type.
 - Show it to a restaurant without real data: add `?demo=1` to the link.
 - Change the messages and the birthday treat in `config.js` → `reminders`.
 
-Later steps (redemption, referral) add their own columns to the right only when they are switched on.
+## Redeem codes + bring a friend (step 5, about 3 minutes)
+1. In Apps Script, paste the new code (same as step 6 above). **Type your OWNER_PIN again** at the top (pasting replaces it).
+2. Optional: type a separate PIN for waiters in `var STAFF_PIN = "";` (at least 4 letters/numbers). Staff can only check and use codes, not see the reminders list. Leave it empty to use the owner PIN.
+3. Save, then **Deploy → Manage deployments → pencil icon → Version: New version → Deploy.**
+4. Staff page: e.g. https://menus-pk.github.io/shahi-dastarkhwan/redeem.html. Type the code the diner shows (or just its last 4 letters, or their WhatsApp number) and tap **Check**.
+   Green = give the reward, then tap **Give reward**. Red = don't give (already used or expired).
+- Show it to a restaurant without real data: add `?demo=1` to the link.
+- The friend reward is set in `config.js` → `referral` → `friendReward`.
+
+### Step 5 columns (added to the right automatically)
+| Column | Meaning |
+|---|---|
+| Status | becomes "Used on 11 Dec 2026" when staff give the reward |
+| Referred By | the friend who invited this diner, e.g. "Ali Khan (SD-7K3Q)" |
+| Friend Rewards Used | how many bring-a-friend rewards this diner has already been given |
+
+A diner earns one friend reward for each invited friend who comes (uses their own reward or visits again).
+Giving a reward also counts as a visit.
 Tip: to let the restaurant owner see their customers, click **Share** in the sheet and add their email as **Viewer**.
 Please don't rename or reorder the headings.

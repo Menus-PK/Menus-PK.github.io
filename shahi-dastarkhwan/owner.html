@@ -129,7 +129,7 @@ function show(){
     <h2>🎂 Birthdays this week (${b.length})</h2>${b.length ? b.map(c=>card(c,idx(c))).join("") : `<div class="empty">No birthdays this week.</div>`}
     <h2>👋 Haven't come back in ${M.comeBackDays||7}+ days (${k.length})</h2>${k.length ? k.map(c=>card(c,idx(c))).join("") : `<div class="empty">Everyone came back recently. 🎉</div>`}
     <div class="note">Tap <b>Send on WhatsApp</b>: WhatsApp opens with the message ready, just press send.<br>Each person is shown only once, so nobody gets spammed.</div>
-    <div class="links"><button onclick="load()">↻ Refresh</button>${demo ? "" : `<button onclick="localStorage.removeItem(PINKEY);pin='';login()">Log out</button>`}</div>`;
+    <div class="links"><button onclick="load()">↻ Refresh</button><a href="redeem.html${demo && url ? "?demo=1" : ""}">🎟 Redeem codes</a>${demo ? "" : `<button onclick="localStorage.removeItem(PINKEY);pin='';login()">Log out</button>`}</div>`;
   app.querySelectorAll("[data-send]").forEach(a => a.onclick = () => mark(+a.dataset.send, false));
   app.querySelectorAll("[data-undo]").forEach(a => a.onclick = () => mark(+a.dataset.undo, true));
 }

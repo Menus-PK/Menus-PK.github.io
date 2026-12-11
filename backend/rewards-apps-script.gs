@@ -14,11 +14,18 @@ var VALID_DAYS = 30;              // how long a reward code stays valid
 // Type your own PIN between the quote marks (at least 6 letters/numbers), e.g. "lahore786".
 var OWNER_PIN = "";
 
+// STAFF PIN (optional): for waiters/cashier on the "Redeem" page. They can only check and use codes.
+// Leave "" to use the owner PIN there too.
+var STAFF_PIN = "";
+
 // Kept short on purpose so restaurant owners can read it at a glance.
 // Later steps add their own columns to the right when they need them.
 var HEADERS = ["Date", "Name", "WhatsApp", "Email", "Birthday", "Reward Code", "Valid Until", "Status",
                // step 4 (reminders): filled in automatically
-               "Visits", "Last Visit", "Birthday Wish Sent", "Come-Back Msg Sent"];
+               "Visits", "Last Visit", "Birthday Wish Sent", "Come-Back Msg Sent",
+               // step 5 (redeem + bring a friend): filled in automatically
+               "Referred By", "Friend Rewards Used"];
+var DATE_COLS = { "Last Visit": 1, "Birthday Wish Sent": 1, "Come-Back Msg Sent": 1 };
 var COL = {}; HEADERS.forEach(function (h, i) { COL[h] = i; });
 var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 
@@ -62,7 +69,7 @@ function addMissingColumns_(sh) {
     if (have[i]) return;                 // unexpected heading here: leave the sheet alone
     if (sh.getMaxColumns() < i + 1) sh.insertColumnsAfter(sh.getMaxColumns(), i + 1 - sh.getMaxColumns());
     sh.getRange(1, i + 1).setValue(HEADERS[i]).setFontWeight("bold").setBackground("#ede9fe");
-    if (HEADERS[i] !== "Visits") sh.getRange(2, i + 1, sh.getMaxRows() - 1, 1).setNumberFormat("d mmm yyyy");
+    if (DATE_COLS[HEADERS[i]]) sh.getRange(2, i + 1, sh.getMaxRows() - 1, 1).setNumberFormat("d mmm yyyy");
     sh.setColumnWidth(i + 1, 140);
   }
 }
@@ -83,6 +90,8 @@ function doPost(e) {
     if (d.type === "visit") return saveVisit_(d);                 // a signed-up diner opened the menu again
     if (d.type === "reminders") return listReminders_(d);         // owner's Reminders page (needs PIN)
     if (d.type === "sent") return markSent_(d);                   // owner tapped "Send on WhatsApp" (needs PIN)
+    if (d.type === "check") return checkCode_(d);                 // staff typed a code on the Redeem page (needs PIN)
+    if (d.type === "redeem") return redeem_(d);                   // staff tapped "Give reward" (needs PIN)
 
     var name = clean_(d.name, 60);
     var phone = normPhone_(d.whatsapp);
@@ -112,6 +121,16 @@ function doPost(e) {
     var code;
     do { code = prefix + "-" + randomCode_(4); } while (used[code]);
 
+    // Came from a friend's "bring a friend" link: remember who invited them
+    var referredBy = "", refCode = normCode_(d.ref, prefix);
+    if (refCode) {
+      for (var j = 1; j < rows.length; j++) {
+        if (String(rows[j][COL["Reward Code"]]).toUpperCase() === refCode) {
+          referredBy = clean_(rows[j][COL["Name"]], 60) + " (" + refCode + ")"; break;
+        }
+      }
+    }
+
     var now = new Date();
     var expires = new Date(now.getTime() + VALID_DAYS * 864e5);
     var row = HEADERS.map(function () { return ""; });
@@ -125,6 +144,7 @@ function doPost(e) {
     row[COL["Status"]] = "Not used";
     row[COL["Visits"]] = 1;
     row[COL["Last Visit"]] = now;
+    row[COL["Referred By"]] = referredBy;
     sh.getRange(sh.getLastRow() + 1, 1, 1, row.length).setValues([row]);
 
     return json_({ ok: true, code: code, expires: fmtDate_(expires) });
@@ -172,25 +192,32 @@ function saveVisit_(d) {
   if (!phone) return json_({ ok: true });
   var sh = getSheet_(), r = findRow_(sh, phone);
   if (!r) return json_({ ok: true });
-  var now = new Date();
-  var last = sh.getRange(r, COL["Last Visit"] + 1).getValue() || sh.getRange(r, COL["Date"] + 1).getValue();
-  if (last instanceof Date && now - last < VISIT_GAP_HOURS * 3600e3) return json_({ ok: true, same: true });
-  var visits = parseInt(sh.getRange(r, COL["Visits"] + 1).getValue(), 10) || 1;
-  sh.getRange(r, COL["Visits"] + 1, 1, 2).setValues([[visits + 1, now]]);
-  return json_({ ok: true });
+  var status = String(sh.getRange(r, COL["Status"] + 1).getValue());
+  return json_({ ok: true, same: !countVisit_(sh, r), used: /^used/i.test(status) });
 }
 
-/** Wrong PINs: after 10 tries the page is locked for 15 minutes. */
-function pinOk_(pin) {
+/** Adds 1 to Visits (unless they were already counted in the last few hours). true = counted. */
+function countVisit_(sh, r) {
+  var now = new Date();
+  var last = sh.getRange(r, COL["Last Visit"] + 1).getValue() || sh.getRange(r, COL["Date"] + 1).getValue();
+  if (last instanceof Date && now - last < VISIT_GAP_HOURS * 3600e3) return false;
+  var visits = parseInt(sh.getRange(r, COL["Visits"] + 1).getValue(), 10) || 1;
+  sh.getRange(r, COL["Visits"] + 1, 1, 2).setValues([[visits + 1, now]]);
+  return true;
+}
+
+/** Wrong PINs: after 10 tries the page is locked for 15 minutes. staffOk = the staff PIN also works. */
+function pinOk_(pin, staffOk) {
   if (!OWNER_PIN || OWNER_PIN.length < 6) throw new Error("NOPIN");
   var cache = CacheService.getScriptCache(), tries = parseInt(cache.get("badpin") || "0", 10);
   if (tries >= 10) throw new Error("LOCKED");
-  if (String(pin || "") === OWNER_PIN) return true;
+  pin = String(pin || "");
+  if (pin === OWNER_PIN || (staffOk && STAFF_PIN.length >= 4 && pin === STAFF_PIN)) return true;
   cache.put("badpin", String(tries + 1), 900);
   return false;
 }
-function pinError_(d) {
-  try { return pinOk_(d.pin) ? null : fail_("Wrong PIN."); }
+function pinError_(d, staffOk) {
+  try { return pinOk_(d.pin, staffOk) ? null : fail_("Wrong PIN."); }
   catch (e) {
     return fail_(e.message === "LOCKED" ? "Too many wrong PINs. Try again in 15 minutes."
                                         : "Owner PIN is not set yet. Type it at the top of the script (OWNER_PIN), then redeploy.");
@@ -271,6 +298,79 @@ function markSent_(d) {
   if (!r) return fail_("Customer not found.");
   sh.getRange(r, COL[col] + 1).setValue(d.undo ? "" : new Date());
   return json_({ ok: true });
+}
+
+// ---------- Step 5: redeem reward codes + bring a friend ----------
+
+/** Staff typed a code (or WhatsApp number): is it valid? How many friend rewards are waiting? */
+function checkCode_(d) {
+  var bad = pinError_(d, true); if (bad) return bad;
+  var sh = getSheet_(), rows = sh.getDataRange().getValues();
+  var r = findByCodeOrPhone_(rows, d.code, d.prefix);
+  if (!r) return json_({ ok: true, found: false });
+  return json_({ ok: true, found: true, customer: describe_(rows, r) });
+}
+
+/** Staff tapped "Give reward". kind "code" = their own reward, "friend" = one bring-a-friend reward. undo = take it back. */
+function redeem_(d) {
+  var bad = pinError_(d, true); if (bad) return bad;
+  var sh = getSheet_(), rows = sh.getDataRange().getValues();
+  var r = findByCodeOrPhone_(rows, d.code, d.prefix);
+  if (!r) return fail_("Code not found.");
+  var c = describe_(rows, r), row = r + 1;
+  if (d.kind === "friend") {
+    var used = parseInt(rows[r][COL["Friend Rewards Used"]], 10) || 0;
+    if (d.undo) used = Math.max(used - 1, 0);
+    else if (c.friendWaiting < 1) return fail_("No friend rewards waiting.");
+    else used++;
+    sh.getRange(row, COL["Friend Rewards Used"] + 1).setValue(used);
+  } else {
+    if (d.undo) sh.getRange(row, COL["Status"] + 1).setValue("Not used");
+    else if (!c.valid) return fail_(c.reason);
+    else sh.getRange(row, COL["Status"] + 1).setValue("Used on " + fmtDate_(new Date()));
+  }
+  if (!d.undo) countVisit_(sh, row);   // using a reward = they came to the restaurant
+  rows = sh.getDataRange().getValues();
+  return json_({ ok: true, customer: describe_(rows, r) });
+}
+
+function findByCodeOrPhone_(rows, input, prefix) {
+  var phone = normPhone_(input), code = normCode_(input, prefix);
+  for (var i = 1; i < rows.length; i++) {
+    if (phone && String(rows[i][COL["WhatsApp"]]) === phone) return i;
+    if (code && String(rows[i][COL["Reward Code"]]).toUpperCase() === code) return i;
+  }
+  return 0;
+}
+
+/** "sd 7k3q", "SD7K3Q" or just "7K3Q" -> "SD-7K3Q" */
+function normCode_(v, prefix) {
+  var s = String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (/^\d+$/.test(s) && s.length >= 10) return "";          // that's a phone number
+  var p = String(prefix || "").toUpperCase().replace(/[^A-Z]/g, "");
+  var m = s.match(/^([A-Z]{1,4})([A-Z0-9]{4})$/);
+  if (m) return m[1] + "-" + m[2];
+  if (p && /^[A-Z0-9]{4}$/.test(s)) return p + "-" + s;
+  return "";
+}
+
+function describe_(rows, i) {
+  var r = rows[i], code = String(r[COL["Reward Code"]]), status = String(r[COL["Status"]] || "Not used");
+  var validUntil = r[COL["Valid Until"]] instanceof Date ? r[COL["Valid Until"]] : null;
+  var used = /^used/i.test(status), expired = !validUntil || pkDay_(validUntil) < pkToday_();
+  var friends = [], friendCame = 0;
+  for (var k = 1; k < rows.length; k++) {
+    if (String(rows[k][COL["Referred By"]]).indexOf("(" + code + ")") < 0) continue;
+    var came = /^used/i.test(String(rows[k][COL["Status"]])) || (parseInt(rows[k][COL["Visits"]], 10) || 1) > 1;
+    friends.push({ name: String(rows[k][COL["Name"]]).split(" ")[0], came: came });
+    if (came) friendCame++;
+  }
+  var friendUsed = parseInt(r[COL["Friend Rewards Used"]], 10) || 0;
+  return { name: r[COL["Name"]], phone: r[COL["WhatsApp"]], code: code, status: status,
+           validUntil: validUntil ? fmtDate_(validUntil) : "", visits: parseInt(r[COL["Visits"]], 10) || 1,
+           valid: !used && !expired, reason: used ? "Already " + status.charAt(0).toLowerCase() + status.slice(1) + "." : expired ? "Expired on " + fmtDate_(validUntil) + "." : "",
+           referredBy: String(r[COL["Referred By"]] || ""),
+           friends: friends, friendCame: friendCame, friendUsed: friendUsed, friendWaiting: Math.max(friendCame - friendUsed, 0) };
 }
 
 // ---------- helpers ----------
