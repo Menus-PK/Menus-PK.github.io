@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menus PK</title>
+<!--
+  HOW RESTAURANT PAGES WORK (no need to edit this file)
+  Each restaurant folder only holds ONE file: config.js.
+  GitHub shows this page for any address it can't find, e.g.
+     /shahi-dastarkhwan/            -> app/menu.html
+     /shahi-dastarkhwan/owner.html  -> app/owner.html
+     /shahi-dastarkhwan/redeem.html -> app/redeem.html
+     /shahi-dastarkhwan/qr.html     -> app/qr.html
+  This page loads the shared page from the "app" folder and shows it at the same address,
+  so the page reads that restaurant's own config.js. Fix a page once in "app" = fixed for every restaurant.
+-->
+<style>body{font-family:system-ui,sans-serif;background:#0d0b14;color:#f4f2ff;text-align:center;padding:60px 20px}a{color:#a78bfa}</style>
+</head>
+<body>
+<p id="msg">Loading…</p>
+<script>
+(function () {
+  var PAGES = { "": "menu", "index.html": "menu", "owner.html": "owner", "redeem.html": "redeem", "qr.html": "qr" };
+  var parts = location.pathname.split("/").filter(Boolean);
+  var slug = (parts[0] || "").toLowerCase(), file = (parts[1] || "").toLowerCase();
+  function notFound() {
+    document.getElementById("msg").innerHTML = "Sorry, this page doesn't exist.<br><br><a href=\"/\">Menus PK</a>";
+  }
+  if (!/^[a-z0-9-]+$/.test(slug) || slug === "app" || parts.length > 2 || !(file in PAGES)) return notFound();
+  // "/my-cafe" without the last slash: add it, so the page finds my-cafe/config.js
+  if (parts.length === 1 && !/\/$/.test(location.pathname)) {
+    return location.replace("/" + slug + "/" + location.search + location.hash);
+  }
+  var v = "?v=" + Math.floor(Date.now() / 60000); // fresh copy at most a minute old
+  Promise.all([
+    fetch("/" + slug + "/config.js" + v).then(function (r) { return r.ok; }),
+    fetch("/app/" + PAGES[file] + ".html" + v).then(function (r) { if (!r.ok) throw 0; return r.text(); })
+  ]).then(function (res) {
+    if (!res[0]) return notFound();
+    var html = res[1].replace('src="config.js"', 'src="config.js' + v + '"');
+    document.open(); document.write(html); document.close();
+  }).catch(notFound);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR codes</title>
+<meta name="robots" content="noindex">
+<script src="config.js"></script>
+<script src="/app/qrcode.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f2f8;color:#1e1530;padding:20px 14px 60px}
+  .wrap{max-width:760px;margin:0 auto}
+  h1{font-size:22px} .sub{color:#6b6480;font-size:14px;margin:6px 0 18px;line-height:1.5}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+  .card{background:#fff;border-radius:14px;padding:12px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  .card img{width:100%;display:block;border-radius:8px;border:1px solid #eee}
+  .card h2{font-size:16px;margin:10px 0 2px} .card p{font-size:13px;color:#6b6480;word-break:break-all}
+  .row{display:flex;gap:8px;margin-top:10px}
+  .btn{flex:1;text-align:center;background:var(--p,#8b5cf6);color:#fff;border:none;border-radius:10px;padding:11px;font-weight:700;font-size:14px;text-decoration:none;cursor:pointer}
+  .btn.ghost{background:#ece9f5;color:#1e1530}
+  .tip{background:#fff7e0;border-radius:12px;padding:12px;font-size:13px;line-height:1.5;margin-bottom:16px}
+  @media print{body{background:#fff;padding:0}.sub,.tip,.row,h1{display:none}.grid{display:block}.card{box-shadow:none;page-break-inside:avoid;padding:0 0 20px}.card h2,.card p{display:none}.card img{width:80%;margin:0 auto;border:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="t">QR codes</h1>
+  <div class="sub">Tap <b>Download</b> under each card (on iPhone: press and hold the picture, then <b>Save to Photos</b>). Print them, or send them to a print shop.</div>
+  <div class="tip"><b>Which goes where?</b><br>
+    🍽 <b>Menu</b>: on every table.<br>
+    ⭐ <b>Rate your meal</b>: on the bill folder or the counter.<br>
+    🔒 <b>Owner</b> and 🎟 <b>Staff</b>: <u>don't</u> put on tables. Give to the owner and the cashier only (they still need the PIN).</div>
+  <div class="grid" id="grid"></div>
+</div>
+<script>
+const R = window.RESTAURANT, P = (R.theme && R.theme.primary) || "#8b5cf6";
+document.body.style.setProperty("--p", P);
+document.title = R.name + " – QR codes"; document.getElementById("t").textContent = R.name + " – QR codes";
+const base = new URL("./", location.href).href;     // e.g. https://menus-pk.github.io/my-cafe/
+const offer = (R.rewards && R.rewards.offer) || "";
+const CARDS = [
+  { key:"menu",   icon:"🍽", label:"Menu (for tables)",      link: base,                 title:"Scan for our menu",   sub: offer ? "Sign up & get " + offer : "Tap to see the full menu" },
+  { key:"rate",   icon:"⭐", label:"Rate your meal",         link: base + "?review=1",   title:"How was your meal?",  sub:"Scan to rate us · takes 5 seconds", stars:true },
+  { key:"owner",  icon:"🔒", label:"Owner page (owner only)", link: base + "owner.html", title:"Owner page",          sub:"Birthdays & reminders · PIN needed" },
+  { key:"redeem", icon:"🎟", label:"Staff: redeem codes",     link: base + "redeem.html",title:"Staff: redeem codes", sub:"Check a reward code · PIN needed" }
+];
+
+function fit(ctx, text, max, size, weight){
+  do { ctx.font = weight + " " + size + "px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif"; size -= 2; }
+  while (ctx.measureText(text).width > max && size > 14);
+}
+function star(ctx, cx, cy, r){
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++){ const a = Math.PI/2*3 + i*Math.PI/5, rr = i%2 ? r*0.45 : r; ctx.lineTo(cx + Math.cos(a)*rr, cy + Math.sin(a)*rr); }
+  ctx.closePath(); ctx.fill();
+}
+function draw(c){
+  const W = 1060, H = 1380, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = "#fff"; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle = P; ctx.fillRect(0,0,W,190);
+  ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  fit(ctx, R.name, W-120, 64, "800"); ctx.fillText(R.name, W/2, 98);
+  if (c.stars){ ctx.fillStyle = "#f5c542"; for (let i=0;i<5;i++) star(ctx, 405 + i*63, 257, 30); }
+  else { ctx.fillStyle = "#6b6480"; fit(ctx, c.icon + "  " + c.label, W-160, 34, "700"); ctx.fillText(c.icon + "  " + c.label, W/2, 257); }
+  const qr = qrcode(0, "M"); qr.addData(c.link); qr.make();
+  const n = qr.getModuleCount(), size = 820, cell = Math.floor(size / n), qs = cell * n, x0 = (W - qs)/2, y0 = 320 + (size - qs)/2;
+  ctx.fillStyle = "#1e1530";
+  for (let r=0;r<n;r++) for (let col=0;col<n;col++) if (qr.isDark(r,col)) ctx.fillRect(x0+col*cell, y0+r*cell, cell, cell);
+  ctx.fillStyle = "#1e1530"; fit(ctx, c.title, W-120, 56, "800"); ctx.fillText(c.title, W/2, 1215);
+  fit(ctx, c.sub, W-120, 32, "700"); ctx.fillText(c.sub, W/2, 1278);
+  return cv.toDataURL("image/png");
+}
+const grid = document.getElementById("grid");
+CARDS.forEach(c => {
+  const png = draw(c), file = (R.id || "restaurant") + "-qr-" + c.key + ".png";
+  const d = document.createElement("div"); d.className = "card";
+  d.innerHTML = `<img alt=""><h2>${c.icon} ${c.label}</h2><p></p>
+    <div class="row"><a class="btn" download="${file}">Download</a><a class="btn ghost" target="_blank" rel="noopener">Test link</a></div>`;
+  d.querySelector("img").src = png; d.querySelector("p").textContent = c.link;
+  d.querySelector(".btn").href = png; d.querySelector(".ghost").href = c.link;
+  grid.appendChild(d);
+});
+</script>
+</body>
+</html>
