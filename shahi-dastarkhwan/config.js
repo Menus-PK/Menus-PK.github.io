@@ -50,6 +50,18 @@ window.RESTAURANT = {
     quickWords: ["Tasty food", "Great BBQ", "Friendly staff", "Fast service", "Clean place", "Good value"]
   },
 
+  // ---------------- REMINDERS (owner page: owner.html) ----------------
+  // The owner opens  .../shahi-dastarkhwan/owner.html  each day and taps "Send on WhatsApp".
+  // Words in {curly brackets} are filled in for each customer.
+  reminders: {
+    comeBackDays: 7,                         // "we miss you" after this many days without a visit
+    birthdayOffer: "a free dessert",         // the birthday treat
+    birthdayMessage: "Happy birthday week, {name}! 🎂 Come to {restaurant} any day this week and get {birthdayOffer} on us. Just show this message to the waiter. See you soon! Menu: {menu}",
+    comeBackMessage: "Assalam o Alaikum {name}! We miss you at {restaurant} 😊 Come by this week, we'd love to see you again. Menu: {menu}",
+    // used instead when their reward code is still unused and valid
+    comeBackWithCode: "Assalam o Alaikum {name}! We miss you at {restaurant} 😊 Your reward is still waiting: {offer} with code {code} (valid until {validUntil}). Menu: {menu}"
+  },
+
   // ---------------- MENU ----------------
   // tags you can use: "spicy", "veg", "popular"
   menu: [
