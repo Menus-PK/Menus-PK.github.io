@@ -409,7 +409,7 @@ render(); dispatchEvent(new Event("scroll"));
   let qrShown = false;
   // after the meal: banner at the top, and the question pops up once
   function check(){
-    if(v.rated) return;
+    if(v.rated && !(fromQR && !qrShown)) return;   // the "Rate your meal" QR always asks, even if they rated earlier
     const due = fromQR || Date.now() - v.start >= waitMs;
     if(!due) return;
     if(!slot.classList.contains("on")){
