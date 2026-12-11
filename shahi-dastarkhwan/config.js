@@ -26,7 +26,7 @@ window.RESTAURANT = {
   },
 
   // Switch features on/off (true / false)
-  features: { rewardForm: true, aiChat: false, reviewPrompt: false },
+  features: { rewardForm: true, aiChat: false, reviewPrompt: true },
 
   // ---------------- REWARD SIGN-UP ----------------
   rewards: {
@@ -37,6 +37,17 @@ window.RESTAURANT = {
     codePrefix: "SD",          // first letters of every reward code, e.g. SD-7K3Q
     emailRequired: false,      // true = customer must type an email
     autoOpen: true             // true = form pops up by itself on the first visit
+  },
+
+  // ---------------- GOOGLE REVIEW (after the meal) ----------------
+  review: {
+    // The restaurant's Google review link. Get it from Google Business Profile:
+    // "Ask for reviews" -> copy link (looks like https://g.page/r/XXXX/review).
+    // Leave "" for demo mode (opens the restaurant on Google Maps instead).
+    googleUrl: "",
+    askAfterMinutes: 40,     // ask "How was your meal?" when the diner opens the menu again this many minutes after first scan
+    // Quick words happy diners can tap; we copy them so they can paste into Google.
+    quickWords: ["Tasty food", "Great BBQ", "Friendly staff", "Fast service", "Clean place", "Good value"]
   },
 
   // ---------------- MENU ----------------

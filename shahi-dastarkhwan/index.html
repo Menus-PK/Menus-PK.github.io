@@ -69,6 +69,21 @@
   .won{text-align:center}.won .big{font-size:34px;font-weight:900;letter-spacing:3px;color:var(--accent);margin:12px 0;padding:14px;border-radius:14px;
       border:2px dashed var(--accent);background:var(--bg)}
   .btn:disabled{opacity:.6}
+  /* google review prompt */
+  #reviewSlot{display:none}#reviewSlot.on{display:block}
+  .rv{margin:0 16px 14px;padding:12px 16px;border-radius:16px;display:flex;gap:12px;align-items:center;cursor:pointer;background:var(--card);
+      border:1px solid color-mix(in srgb,var(--accent) 45%,transparent)}
+  .rv .g{font-size:24px}.rv .t{flex:1}.rv b{display:block;font-size:15px}.rv small{color:var(--muted);font-size:12px}
+  .stars{display:flex;justify-content:center;gap:6px;margin:18px 0 6px}
+  .stars button{background:none;border:none;font-size:42px;line-height:1;color:color-mix(in srgb,var(--muted) 45%,transparent);cursor:pointer;padding:2px;transition:transform .1s}
+  .stars button.on{color:var(--accent);text-shadow:0 0 14px color-mix(in srgb,var(--accent) 60%,transparent)}
+  .stars button:active{transform:scale(1.2)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 4px}
+  .chips button{padding:8px 12px;border-radius:999px;border:1px solid color-mix(in srgb,var(--primary) 50%,transparent);background:transparent;color:var(--text);font-size:14px}
+  .chips button.on{background:var(--primary);border-color:var(--primary)}
+  .f textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--primary) 45%,transparent);background:var(--bg);color:var(--text);font-size:16px;font-family:inherit;outline:none;resize:vertical}
+  .lnk{display:block;text-align:center;margin-top:12px;color:var(--muted);font-size:13px;text-decoration:underline;background:none;border:none;width:100%}
+  .ftlink{display:inline-block;margin-bottom:8px;color:var(--accent);text-decoration:none;font-size:14px}
   /* placeholders for later steps (reward form, AI chat) */
   #rewardSlot,#chatSlot{display:none}
 </style>
@@ -81,6 +96,7 @@
   <div class="info" id="info"></div>
 </header>
 <div id="rewardSlot"></div>
+<div id="reviewSlot"></div>
 <input class="search" id="search" placeholder="Search the menu… (e.g. biryani)">
 <nav id="nav"></nav>
 <main id="menu"></main>
@@ -98,6 +114,7 @@
 </div></div>
 
 <div class="sheet" id="rwSheet"><div class="in" id="rwIn"></div></div>
+<div class="sheet" id="rvSheet"><div class="in" id="rvIn"></div></div>
 
 <script>
 const R = window.RESTAURANT, $ = id => document.getElementById(id), cart = {};
@@ -235,7 +252,7 @@ render(); dispatchEvent(new Event("scroll"));
                 expires: new Date(Date.now()+30*864e5).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}) };
       }
       if(!res.ok) throw new Error(res.error || "Something went wrong.");
-      const s = { code: res.code, reward: res.reward || W.offer, expires: res.expires, name: data.name, demo: !!res.demo, existing: !!res.existing };
+      const s = { code: res.code, reward: res.reward || W.offer, expires: res.expires, name: data.name, phone: data.whatsapp, demo: !!res.demo, existing: !!res.existing };
       localStorage.setItem(KEY, JSON.stringify(s));
       banner(); showCode(s);
     }catch(x){
@@ -258,10 +275,146 @@ render(); dispatchEvent(new Event("scroll"));
   }
 
   banner();
-  if(W.autoOpen && !saved() && !sessionStorage.getItem(KEY+":seen")){
+  if(W.autoOpen && !saved() && !/[?&]review=/.test(location.search) && !sessionStorage.getItem(KEY+":seen")){
     sessionStorage.setItem(KEY+":seen","1");
     setTimeout(()=>{ if(box.style.display !== "flex"){ form(); open(); } }, 1200);
   }
+})();
+
+// ================= GOOGLE REVIEW (after the meal) =================
+(function(){
+  const F = R.features||{}, V = R.review||{}; if(!F.reviewPrompt) return;
+  const slot = $("reviewSlot"), box = $("rvSheet"), inn = $("rvIn");
+  const KEY = "rv:" + (R.id||R.name), url = (R.rewards||{}).sheetUrl || "";
+  const esc = t => String(t||"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+  const google = V.googleUrl || ("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(R.name + " " + (R.address||"")));
+  const demo = !V.googleUrl;
+  const waitMs = (V.askAfterMinutes == null ? 40 : V.askAfterMinutes) * 60000, VISIT = 12*3600e3;
+  const fromQR = /[?&]review=/.test(location.search);
+  const me = (()=>{ try { return JSON.parse(localStorage.getItem("rw:" + (R.id||R.name))||"null") || {}; } catch(e){ return {}; } })();
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)||"null"); } catch(e){ return null; } };
+  const store = v => localStorage.setItem(KEY, JSON.stringify(v));
+  // one "visit" = from first scan until 12 hours later
+  let v = load(); if(!v || Date.now() - v.start > VISIT) { v = { start: Date.now() }; store(v); }
+  const open = () => { box.style.display = "flex"; }, close = () => { box.style.display = "none"; };
+  box.onclick = e => { if(e.target === box) close(); };
+  let stars = 0;
+
+  function send(comment){   // saves the rating in the restaurant's Google Sheet ("Feedback" tab)
+    const data = { type:"feedback", restaurant:R.id, stars, comment, name: me.name||"", whatsapp: me.phone||"" };
+    if(!url) return Promise.resolve({ ok:true, demo:true });
+    return fetch(url, { method:"POST", body: JSON.stringify(data) }).then(r=>r.json()).catch(()=>({ ok:false }));
+  }
+  function done(){ v.rated = stars || -1; store(v); slot.classList.remove("on"); }
+
+  function ask(){
+    stars = 0;
+    inn.innerHTML = `<div class="won">
+      <div style="font-size:40px">🍽️</div>
+      <h2 style="margin:6px 0 0">How was your meal${me.name ? ", " + esc(me.name.split(" ")[0]) : ""}?</h2>
+      <div class="note" style="margin-top:4px">Tap the stars. It takes 5 seconds.</div>
+      <div class="stars" id="rvS">${[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" aria-label="${n} stars">★</button>`).join("")}</div>
+      <button class="lnk" id="rvL">Maybe later</button></div>`;
+    $("rvL").onclick = () => { v.later = Date.now(); store(v); close(); };
+    inn.querySelectorAll("#rvS button").forEach(b=>{
+      b.onclick = () => {
+        stars = +b.dataset.n;
+        inn.querySelectorAll("#rvS button").forEach(x=>x.classList.toggle("on", +x.dataset.n <= stars));
+        setTimeout(()=> stars >= 4 ? happy() : unhappy(), 350);
+      };
+    });
+    open();
+  }
+
+  function happy(){
+    const words = V.quickWords || [];
+    inn.innerHTML = `<div class="won f">
+      <div style="font-size:40px">🤩</div>
+      <h2 style="margin:6px 0 0">Shukriya! So glad you enjoyed it.</h2>
+      <div class="note" style="margin-top:4px">Could you share that on Google? It really helps ${esc(R.name)}.</div>
+      ${words.length ? `<div class="note" style="margin-top:14px">What did you like? (tap any)</div><div class="chips" id="rvC">${words.map(w=>`<button type="button">${esc(w)}</button>`).join("")}</div>` : ""}
+      <textarea id="rvT" rows="2" maxlength="500" placeholder="Anything else? (optional)" style="margin-top:8px"></textarea>
+      <a class="btn" id="rvG" href="${esc(google)}" target="_blank" rel="noopener">⭐ Post my review on Google</a>
+      <div class="note" id="rvN">We'll copy your words, so on Google just tap the stars, paste and post.</div>
+      ${demo ? '<div class="note" style="color:#ffb36b">Demo mode: opens the restaurant on Google Maps. Real restaurants get their own review link.</div>' : ""}
+      <button class="lnk" id="rvX">Not now</button></div>`;
+    inn.querySelectorAll("#rvC button").forEach(b=> b.onclick = () => b.classList.toggle("on"));
+    const text = () => {
+      const picked = [...inn.querySelectorAll("#rvC button.on")].map(b=>b.textContent);
+      const extra = $("rvT").value.trim();
+      return [picked.length ? picked.join(", ") + "." : "", extra].filter(Boolean).join(" ") || "";
+    };
+    $("rvG").onclick = () => {
+      const t = text(), review = t ? t + " " + "⭐".repeat(stars) : "";
+      if(review && navigator.clipboard) navigator.clipboard.writeText(review).catch(()=>{});
+      send((t ? t + " " : "") + "(sent to Google)"); done();
+      setTimeout(thanks, 400);   // the Google page opens in a new tab; this tab shows a thank-you
+    };
+    $("rvX").onclick = () => { send(text()); done(); close(); };
+  }
+
+  function unhappy(){
+    inn.innerHTML = `<div class="won f">
+      <div style="font-size:40px">🙏</div>
+      <h2 style="margin:6px 0 0">Sorry it wasn't perfect.</h2>
+      <div class="note" style="margin-top:4px">Please tell the manager what went wrong. This goes straight to ${esc(R.name)}, so they can fix it.</div>
+      <textarea id="rvT" rows="4" maxlength="500" placeholder="e.g. food was cold, waited too long…" style="margin-top:14px"></textarea>
+      <div class="err" id="rvE"></div>
+      <button class="btn" id="rvGo">Send to the manager</button>
+      <a class="lnk" href="${esc(google)}" target="_blank" rel="noopener" id="rvPub">Or write a public review on Google</a></div>`;
+    $("rvPub").onclick = () => { send($("rvT").value.trim() + " (went to Google)"); done(); };
+    $("rvGo").onclick = async () => {
+      const c = $("rvT").value.trim(), go = $("rvGo");
+      if(c.length < 3){ $("rvE").textContent = "Please write a few words."; return; }
+      go.disabled = true; go.textContent = "Sending…";
+      const res = await send(c);
+      done();
+      if(res.ok) return sorry(res.demo);
+      // could not save: let them send it on WhatsApp instead
+      const wa = (R.whatsapp ? "https://wa.me/" + R.whatsapp + "?text=" + encodeURIComponent("Feedback for " + R.name + " (" + stars + "/5): " + c) : "");
+      inn.innerHTML = `<div class="won"><h2>Almost done</h2><div class="note">Please tap below to send it to the manager on WhatsApp.</div>
+        ${wa ? `<a class="btn" href="${wa}" target="_blank" rel="noopener">Send on WhatsApp</a>` : ""}
+        <button class="btn ghost" id="rvOk">Close</button></div>`;
+      $("rvOk").onclick = close;
+    };
+  }
+
+  function sorry(isDemo){
+    inn.innerHTML = `<div class="won"><div style="font-size:40px">💜</div><h2 style="margin:6px 0 0">Thank you for telling us.</h2>
+      <div class="note">The manager will look into it. We hope to see you again soon.</div>
+      ${isDemo ? '<div class="note" style="color:#ffb36b">Demo mode: feedback is not saved yet.</div>' : ""}
+      <button class="btn" id="rvOk">Back to the menu</button></div>`;
+    $("rvOk").onclick = close;
+  }
+  function thanks(){
+    inn.innerHTML = `<div class="won"><div style="font-size:40px">🎉</div><h2 style="margin:6px 0 0">Thank you!</h2>
+      <div class="note">Your review means a lot to ${esc(R.name)}. See you again soon!</div>
+      <button class="btn" id="rvOk">Back to the menu</button></div>`;
+    $("rvOk").onclick = close;
+  }
+
+  // small "Rate your meal" link in the footer, always there
+  const ft = document.createElement("a"); ft.href = "#"; ft.className = "ftlink"; ft.textContent = "⭐ Rate your meal";
+  ft.onclick = e => { e.preventDefault(); ask(); };
+  $("foot").prepend(ft, document.createElement("br"));
+
+  let qrShown = false;
+  // after the meal: banner at the top, and the question pops up once
+  function check(){
+    if(v.rated) return;
+    const due = fromQR || Date.now() - v.start >= waitMs;
+    if(!due) return;
+    if(!slot.classList.contains("on")){
+      slot.innerHTML = `<div class="rv" id="rvB"><div class="g">⭐</div><div class="t"><b>How was your meal?</b><small>Tap to rate us, it takes 5 seconds</small></div></div>`;
+      $("rvB").onclick = ask; slot.classList.add("on");
+    }
+    if((!v.asked || (fromQR && !qrShown)) && box.style.display !== "flex" && $("rwSheet").style.display !== "flex"){
+      qrShown = true; v.asked = Date.now(); store(v); setTimeout(ask, fromQR ? 600 : 1500);
+    }
+  }
+  check();
+  document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) check(); });
+  setInterval(check, 60000);
 })();
 </script>
 </body>
