@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Redeem</title>
+<script src="config.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding:0 0 40px;
+       background-image:radial-gradient(circle at 50% -10%,color-mix(in srgb,var(--primary) 30%,transparent),transparent 55%);min-height:100vh}
+  .wrap{max-width:520px;margin:0 auto;padding:0 16px}
+  header{text-align:center;padding:26px 0 14px}
+  h1{font-size:22px}.sub{color:var(--muted);font-size:13px;margin-top:4px}
+  h2{font-size:18px}
+  .card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px;border:1px solid color-mix(in srgb,var(--primary) 18%,transparent)}
+  input{width:100%;padding:14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--primary) 45%,transparent);background:var(--bg);color:var(--text);
+        font-size:22px;font-weight:700;letter-spacing:1px;text-align:center;outline:none;margin-top:12px;text-transform:uppercase}
+  input::placeholder{font-size:16px;font-weight:400;letter-spacing:0;text-transform:none}
+  .btn{display:block;width:100%;margin-top:12px;padding:15px;border-radius:12px;border:none;background:var(--primary);color:#fff;font-size:17px;font-weight:800;text-align:center;cursor:pointer;text-decoration:none}
+  .btn.go{background:#22c55e;color:#052e12}
+  .btn.ghost{background:transparent;border:1px solid var(--muted);color:var(--text)}
+  .btn:disabled{opacity:.6}
+  .res{text-align:center;border-radius:16px;padding:18px 14px;margin-bottom:12px}
+  .res.ok{background:color-mix(in srgb,#22c55e 18%,var(--card));border:2px solid #22c55e}
+  .res.no{background:color-mix(in srgb,#ef4444 16%,var(--card));border:2px solid #ef4444}
+  .res.done{background:var(--card);border:2px solid #22c55e}
+  .res .big{font-size:44px;line-height:1}
+  .res .st{font-size:22px;font-weight:900;margin-top:6px}
+  .res .offer{font-size:19px;font-weight:800;color:var(--accent);margin-top:10px}
+  .res small,.muted{color:var(--muted);font-size:13px}
+  .who{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:6px 0;border-bottom:1px solid color-mix(in srgb,var(--muted) 18%,transparent)}
+  .who:last-child{border:none}.who span{color:var(--muted)}
+  .fr{margin-top:6px}.fr b{color:var(--accent)}
+  .undo{display:block;margin:10px auto 0;background:none;border:none;color:var(--muted);text-decoration:underline;font-size:13px;cursor:pointer}
+  .err{color:#ff8a8a;font-size:14px;min-height:20px;margin-top:10px;text-align:center}
+  .note{color:var(--muted);font-size:12px;text-align:center;margin-top:14px;line-height:1.5}
+  .demo{background:#3b2a05;color:#ffcf6b;border-radius:12px;padding:10px;font-size:13px;text-align:center;margin-bottom:10px;line-height:1.6}
+  .demo button{background:#ffcf6b;color:#3b2a05;border:none;border-radius:8px;padding:4px 8px;margin:2px;font-weight:700;font-size:13px;cursor:pointer}
+  .links{display:flex;justify-content:space-between;margin-top:22px}
+  .links button,.links a{background:none;border:none;color:var(--muted);text-decoration:underline;font-size:13px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1 id="title">Redeem</h1><div class="sub">Check a reward code</div></header>
+  <div id="app"></div>
+</div>
+<script>
+const R = window.RESTAURANT, W = R.rewards || {}, RF = R.referral || {}, url = W.sheetUrl || "";
+const $ = id => document.getElementById(id), app = $("app");
+const s = document.documentElement.style, T = R.theme;
+[["--bg",T.background],["--card",T.card],["--primary",T.primary],["--accent",T.accent],["--text",T.text],["--muted",T.muted]].forEach(([k,v])=>s.setProperty(k,v));
+document.title = R.name + " – Redeem"; $("title").textContent = R.name;
+const esc = t => String(t==null?"":t).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const PINKEY = "staffpin:" + (R.id||R.name);
+const demo = !url || /[?&]demo=1/.test(location.search);
+const prefix = W.codePrefix || R.initials || "";
+let pin = localStorage.getItem(PINKEY) || "", last = "";
+
+// ---------- demo customers (for showing restaurants how it works) ----------
+const P = prefix;
+const DEMO = {
+  [P+"-7K3Q"]: { name:"Ayesha Malik", phone:"+923001234567", code:P+"-7K3Q", status:"Not used", validUntil:"28 Dec 2026", visits:2, valid:true,
+                 referredBy:"", friends:[{name:"Sana",came:true},{name:"Hamza",came:true},{name:"Zara",came:false}], friendCame:2, friendUsed:0 },
+  [P+"-M4PX"]: { name:"Bilal Ahmed", phone:"+923211234567", code:P+"-M4PX", status:"Used on 6 Dec 2026", validUntil:"30 Dec 2026", visits:3, valid:false,
+                 reason:"Already used on 6 Dec 2026.", referredBy:"Ayesha Malik ("+P+"-7K3Q)", friends:[], friendCame:0, friendUsed:0 },
+  [P+"-Q2ZR"]: { name:"Usman Tariq", phone:"+923331234567", code:P+"-Q2ZR", status:"Not used", validUntil:"2 Dec 2026", visits:1, valid:false,
+                 reason:"Expired on 2 Dec 2026.", referredBy:"", friends:[{name:"Ali",came:true}], friendCame:1, friendUsed:1 }
+};
+function demoCall(b){
+  const q = String(b.code||"").toUpperCase().replace(/[^A-Z0-9]/g,""), dig = q.replace(/\D/g,"");
+  const c = Object.values(DEMO).find(c => c.code.replace("-","") === q || c.code.slice(P.length+1) === q || (dig.length >= 10 && c.phone.endsWith(dig.slice(-10))));
+  if(b.type === "check") return c ? { ok:true, found:true, customer: fix(c) } : { ok:true, found:false };
+  if(!c) return { ok:false, error:"Code not found." };
+  if(b.kind === "friend") c.friendUsed = Math.max(0, c.friendUsed + (b.undo ? -1 : 1));
+  else if(b.undo){ c.status = "Not used"; c.valid = true; c.reason = ""; }
+  else { const d = new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}); c.status = "Used on " + d; c.valid = false; c.reason = "Already used on " + d + "."; c.visits++; }
+  return { ok:true, customer: fix(c) };
+}
+function fix(c){ c.friendWaiting = Math.max(c.friendCame - c.friendUsed, 0); return JSON.parse(JSON.stringify(c)); }
+
+async function call(body){
+  body = Object.assign({ restaurant:R.id, pin, prefix }, body);
+  if(demo){ await new Promise(r=>setTimeout(r,350)); return demoCall(body); }
+  const r = await fetch(url, { method:"POST", body: JSON.stringify(body) });
+  return r.json();
+}
+
+function login(msg){
+  app.innerHTML = `<div class="card" style="padding:20px">
+    <div style="text-align:center;font-size:36px">🔒</div>
+    <h2 style="text-align:center;margin:6px 0 0">Staff login</h2>
+    <div class="note" style="margin-top:4px">Type the staff PIN (or the owner PIN) for ${esc(R.name)}.</div>
+    <form id="lf"><input id="pin" type="password" autocomplete="current-password" placeholder="PIN" style="text-transform:none">
+    <div class="err">${esc(msg||"")}</div>
+    <button class="btn">Open</button></form></div>`;
+  $("lf").onsubmit = e => { e.preventDefault(); pin = $("pin").value.trim(); if(pin){ localStorage.setItem(PINKEY, pin); home(); } };
+}
+
+function home(msg){
+  app.innerHTML = (demo ? `<div class="demo">Demo mode: sample customers, nothing is saved.<br>Try:
+      <button data-try="${P}-7K3Q">${P}-7K3Q</button><button data-try="${P}-M4PX">${P}-M4PX</button><button data-try="${P}-Q2ZR">${P}-Q2ZR</button></div>` : "") +
+    `<div class="card"><form id="cf">
+      <div style="text-align:center;font-size:34px">🎟️</div>
+      <h2 style="text-align:center;margin-top:4px">Check a reward code</h2>
+      <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code (e.g. ${esc(P)}-7K3Q) or WhatsApp number" value="${esc(last)}">
+      <div class="err" id="ce">${esc(msg||"")}</div>
+      <button class="btn" id="cb">Check</button></form></div>
+    <div id="out"></div>
+    <div class="note">The customer shows the code on their phone. Type it here and tap <b>Check</b>.<br>
+      Tip: just the last 4 letters also work.</div>
+    <div class="links"><a href="owner.html${demo && url ? "?demo=1" : ""}">Reminders page</a>${demo ? "" : `<button id="lo">Log out</button>`}</div>`;
+  $("cf").onsubmit = e => { e.preventDefault(); check($("code").value); };
+  app.querySelectorAll("[data-try]").forEach(b => b.onclick = () => { $("code").value = b.dataset.try; check(b.dataset.try); });
+  if($("lo")) $("lo").onclick = () => { localStorage.removeItem(PINKEY); pin = ""; login(); };
+}
+
+async function check(v){
+  v = String(v||"").trim(); if(!v) return;
+  last = v; const cb = $("cb"), out = $("out"); $("ce").textContent = ""; cb.disabled = true; cb.textContent = "Checking…";
+  try{
+    const res = await call({ type:"check", code:v });
+    if(!res.ok){ if(/PIN/i.test(res.error||"")){ localStorage.removeItem(PINKEY); pin = ""; return login(res.error); } throw new Error(res.error); }
+    out.innerHTML = res.found ? result(res.customer) : `<div class="res no"><div class="big">❓</div><div class="st">Code not found</div>
+      <small>Check the letters and try again, or type their WhatsApp number.</small></div>`;
+    wire(res.customer);
+    out.scrollIntoView({ behavior:"smooth", block:"start" });
+  }catch(x){ $("ce").textContent = x && x.message && !/fetch|json|network/i.test(x.message) ? x.message : "Could not connect. Check your internet."; }
+  cb.disabled = false; cb.textContent = "Check";
+}
+
+function result(c, justGave){
+  const first = String(c.name||"").split(" ")[0];
+  let h = "";
+  if(justGave === "code") h += `<div class="res done"><div class="big">✅</div><div class="st">Done! Give ${esc(first)}:</div>
+      <div class="offer">${esc(W.offer)}</div><small>Marked as used. Their visit is counted.</small>
+      <button class="undo" data-undo="code">Undo (tapped by mistake)</button></div>`;
+  else if(c.valid) h += `<div class="res ok"><div class="big">✅</div><div class="st">Valid</div>
+      <div class="offer">${esc(W.offer)}</div><small>${esc(W.details||"")}<br>Valid until ${esc(c.validUntil)}</small>
+      <button class="btn go" data-give="code">Give reward</button></div>`;
+  else if(justGave !== "friend") h += `<div class="res no"><div class="big">❌</div><div class="st">Don't give</div><small style="font-size:16px;color:var(--text)">${esc(c.reason)}</small></div>`;
+
+  if(c.friends && c.friends.length || justGave === "friend"){
+    h += `<div class="card"><h2>🤝 Bring-a-friend</h2>
+      <div class="fr muted">${c.friends.length} friend${c.friends.length===1?"":"s"} joined with ${esc(first)}'s link: ${c.friends.map(f=>esc(f.name)+(f.came?" ✓":"")).join(", ")}</div>
+      <div class="fr muted">✓ = friend came and used their reward</div>
+      ${justGave === "friend" ? `<div class="fr" style="color:#4ade80;font-weight:700;font-size:16px;margin-top:10px">✅ Done! Give ${esc(first)}: ${esc(RF.friendReward||"a friend reward")}</div>
+          <button class="undo" data-undo="friend">Undo</button>` : ""}
+      ${c.friendWaiting > 0
+        ? `<div class="fr" style="font-size:16px;margin-top:10px"><b>${c.friendWaiting}</b> friend reward${c.friendWaiting===1?"":"s"} waiting: <b>${esc(RF.friendReward||"a friend reward")}</b>${c.friendWaiting>1?" each":""}</div>
+           <button class="btn go" data-give="friend">Give 1 friend reward</button>`
+        : justGave === "friend" ? "" : `<div class="fr muted" style="margin-top:8px">No friend rewards waiting right now.</div>`}
+    </div>`;
+  }
+  h += `<div class="card"><div class="who"><span>Name</span><b>${esc(c.name)}</b></div>
+    <div class="who"><span>Code</span><b>${esc(c.code)}</b></div>
+    <div class="who"><span>Status</span><b>${esc(c.status)}</b></div>
+    <div class="who"><span>Visits</span><b>${esc(c.visits)}</b></div>
+    ${c.referredBy ? `<div class="who"><span>Invited by</span><b>${esc(c.referredBy)}</b></div>` : ""}</div>
+    <button class="btn ghost" id="again">Check another code</button>`;
+  return h;
+}
+
+function wire(c){
+  const out = $("out");
+  const again = $("again"); if(again) again.onclick = () => { last = ""; home(); $("code").focus(); };
+  out.querySelectorAll("[data-give]").forEach(b => b.onclick = () => give(c, b.dataset.give, false, b));
+  out.querySelectorAll("[data-undo]").forEach(b => b.onclick = () => give(c, b.dataset.undo, true, b));
+}
+
+async function give(c, kind, undo, btn){
+  btn.disabled = true; btn.textContent = "Saving…";
+  try{
+    const res = await call({ type:"redeem", code:c.code, kind, undo });
+    if(!res.ok) throw new Error(res.error);
+    $("out").innerHTML = result(res.customer, undo ? "" : kind); wire(res.customer);
+  }catch(x){
+    btn.disabled = false; btn.textContent = "Try again";
+    alert(x && x.message && !/fetch|json|network/i.test(x.message) ? x.message : "Could not save. Check your internet.");
+  }
+}
+
+demo || pin ? home() : login();
+</script>
+</body>
+</html>
