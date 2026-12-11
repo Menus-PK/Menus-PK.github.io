@@ -147,7 +147,7 @@ function renderForm(){
     field("name","Restaurant name *","", {ph:"e.g. Karachi Grill House"}) +
     field("tagline","Short line under the name","", {ph:"e.g. Best BBQ in Clifton"}) +
     field("address","Address","", {ph:"e.g. Khayaban-e-Ittehad, DHA, Karachi"}) +
-    field("whatsapp","Restaurant WhatsApp number *","For the order button. Any format is fine, e.g. 0300 1234567", {type:"tel", ph:"0300 1234567"}) +
+    field("whatsapp","Restaurant WhatsApp number (optional)","Shown under the name if you leave the phone number empty. Any format is fine, e.g. 0300 1234567", {type:"tel", ph:"0300 1234567"}) +
     field("phone","Phone number to show (optional)","Leave empty to show the WhatsApp number.", {type:"tel"}) +
     `<details style="box-shadow:none;background:#fbfaff;margin-top:12px"><summary style="font-size:14px">More (web name, logo, money sign)</summary><div class="in">` +
       field("id","Web name","Used in the link: menus-pk.github.io/<b>web-name</b>/ . Small letters, numbers and - only. Filled in for you.", {attrs:'autocapitalize="off"'}) +
@@ -199,6 +199,7 @@ function renderMenu(){
     ${c.items.map((it,ii)=>`<div class="item">
       <div class="r1"><input data-i="${ci}.${ii}.name" value="${esc(it.name)}" placeholder="Dish name"><input data-i="${ci}.${ii}.price" value="${esc(it.price)}" placeholder="Price" inputmode="numeric"><button class="x" data-deli="${ci}.${ii}" title="Delete dish">✕</button></div>
       <textarea data-i="${ci}.${ii}.desc" placeholder="Short description (optional)">${esc(it.desc||"")}</textarea>
+      <input data-i="${ci}.${ii}.photo" value="${esc(it.photo||"")}" placeholder="Photo link (optional), starts with https://" inputmode="url" style="margin-top:6px">
       <div class="tags">${["popular","spicy","veg"].map(t=>`<label><input type="checkbox" data-tag="${ci}.${ii}.${t}" ${(it.tags||[]).includes(t)?"checked":""}> ${({popular:"⭐ Popular",spicy:"🌶 Spicy",veg:"🥦 Veg"})[t]}</label>`).join("")}</div>
     </div>`).join("")}
     <button class="btn ghost small" data-addi="${ci}" style="margin-top:8px">+ Add a dish</button></div>`).join("");
@@ -286,7 +287,7 @@ function loadExisting(){
       theme: Object.assign({}, b.theme, R.theme), features: Object.assign({}, b.features, R.features),
       rewards: Object.assign({}, b.rewards, R.rewards), review: Object.assign({}, b.review, R.review),
       reminders: Object.assign({}, b.reminders, R.reminders), referral: Object.assign({}, b.referral, R.referral),
-      menu: (R.menu||[]).map(c=>({ category:c.category, items:(c.items||[]).map(i=>({ name:i.name||"", desc:i.desc||"", price:i.price==null?"":String(i.price), tags:i.tags||[] })) })),
+      menu: (R.menu||[]).map(c=>({ category:c.category, items:(c.items||[]).map(i=>({ name:i.name||"", desc:i.desc||"", price:i.price==null?"":String(i.price), tags:i.tags||[], photo:i.photo||"" })) })),
       id: slug, _mode:"edit", _auto:{ id:false, initials:false, codePrefix:false }
     });
     C.themeName = (Object.entries(THEMES).find(([n,t])=>t.primary===C.theme.primary && t.background===C.theme.background)||[""])[0];
@@ -308,7 +309,7 @@ function toConfig(){
   c.review.askAfterMinutes = Number(c.review.askAfterMinutes) || 40;
   c.reminders.comeBackDays = Number(c.reminders.comeBackDays) || 7;
   c.menu = c.menu.map(cat=>({ category:(cat.category||"").trim() || "Menu",
-    items: cat.items.filter(i=>(i.name||"").trim()).map(i=>{ const o = { name:i.name.trim(), desc:(i.desc||"").trim(), price:Number(String(i.price).replace(/[^\d.]/g,""))||0 }; if (i.tags && i.tags.length) o.tags = i.tags; return o; }) }))
+    items: cat.items.filter(i=>(i.name||"").trim()).map(i=>{ const o = { name:i.name.trim(), desc:(i.desc||"").trim(), price:Number(String(i.price).replace(/[^\d.]/g,""))||0 }; if (i.tags && i.tags.length) o.tags = i.tags; if (/^https:\/\/\S+$/.test((i.photo||"").trim())) o.photo = i.photo.trim(); return o; }) }))
     .filter(cat=>cat.items.length);
   delete c.themeName; delete c._mode; delete c._auto;
   return c;
@@ -318,7 +319,7 @@ function problems(c){
   if (!c.name.trim()) p.push("Type the restaurant name (section 1).");
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(c.id)) p.push("The web name can only have small letters, numbers and - (section 1 → More).");
   if (["app","new","index","404"].includes(c.id)) p.push("Pick another web name, \"" + c.id + "\" is reserved.");
-  if (!/^92\d{10}$/.test(c.whatsapp)) p.push("Check the WhatsApp number (section 1). It should look like 0300 1234567.");
+  if (c.whatsapp && !/^92\d{10}$/.test(c.whatsapp)) p.push("Check the WhatsApp number (section 1). It should look like 0300 1234567.");
   if (!c.rewards.offer.trim()) p.push("Type what a new customer gets (section 3).");
   if (c.rewards.sheetUrl && !/^https:\/\/script\.google\.com\/.+\/exec$/.test(c.rewards.sheetUrl.trim())) p.push("The Google Sheet link should start with https://script.google.com/ and end with /exec (section 3).");
   if (!c.reminders.birthdayOffer.trim()) p.push("Type the birthday treat (section 5).");
@@ -392,7 +393,7 @@ window.RESTAURANT = {
   // ---------------- MENU ----------------  tags: "spicy", "veg", "popular"
   menu: [
 ${c.menu.map(cat=>`    { category: ${J(cat.category)}, items: [
-${cat.items.map(i=>`      { name: ${J(i.name)}, desc: ${J(i.desc)}, price: ${i.price}${i.tags?`, tags: ${J(i.tags)}`:""} }`).join(",\n")}
+${cat.items.map(i=>`      { name: ${J(i.name)}, desc: ${J(i.desc)}, price: ${i.price}${i.tags?`, tags: ${J(i.tags)}`:""}${i.photo?`, photo: ${J(i.photo)}`:""} }`).join(",\n")}
     ]}`).join(",\n")}
   ]
 };
