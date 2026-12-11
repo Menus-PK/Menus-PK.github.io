@@ -57,6 +57,24 @@ Created automatically the first time a diner rates their meal.
 | Comment | what they wrote (or the words they picked). "(sent to Google)" means they went on to post on Google |
 | Name, WhatsApp | empty (anonymous) unless the diner ticked "contact me" |
 
-Later steps (reminders, redemption, referral) add their own columns to the right only when they are switched on.
+### Reminder columns (step 4)
+Added to the right of the Customers tab automatically. Nothing to type.
+| Column | Meaning |
+|---|---|
+| Visits | how many times the diner opened the menu on different days/meals |
+| Last Visit | the last time they opened the menu |
+| Birthday Wish Sent | when the owner sent the birthday message |
+| Come-Back Msg Sent | when the owner sent the "we miss you" message |
+
+## Turn on reminders (step 4, about 3 minutes)
+1. In Apps Script, paste the new code (same as step 6 above) and find the line `var OWNER_PIN = "";` near the top.
+2. Type a secret PIN between the quotes, at least 6 letters/numbers, e.g. `var OWNER_PIN = "lahore786";`. Save.
+3. **Deploy → Manage deployments → pencil icon → Version: New version → Deploy.**
+4. Open the owner page, e.g. https://menus-pk.github.io/shahi-dastarkhwan/owner.html and type the PIN once.
+   It shows birthdays this week and diners who haven't come back in 7 days. Tap **Send on WhatsApp** for each.
+- Show it to a restaurant without real data: add `?demo=1` to the link.
+- Change the messages and the birthday treat in `config.js` → `reminders`.
+
+Later steps (redemption, referral) add their own columns to the right only when they are switched on.
 Tip: to let the restaurant owner see their customers, click **Share** in the sheet and add their email as **Viewer**.
 Please don't rename or reorder the headings.

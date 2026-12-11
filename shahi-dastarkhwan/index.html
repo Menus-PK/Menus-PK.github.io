@@ -252,7 +252,7 @@ render(); dispatchEvent(new Event("scroll"));
                 expires: new Date(Date.now()+30*864e5).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}) };
       }
       if(!res.ok) throw new Error(res.error || "Something went wrong.");
-      const s = { code: res.code, reward: res.reward || W.offer, expires: res.expires, name: data.name, phone: data.whatsapp, demo: !!res.demo, existing: !!res.existing };
+      const s = { code: res.code, reward: res.reward || W.offer, expires: res.expires, name: data.name, phone: data.whatsapp, demo: !!res.demo, existing: !!res.existing, seen: Date.now() };
       localStorage.setItem(KEY, JSON.stringify(s));
       banner(); showCode(s);
     }catch(x){
@@ -275,6 +275,13 @@ render(); dispatchEvent(new Event("scroll"));
   }
 
   banner();
+  // Signed-up diner opened the menu again: count a visit (for "come back" reminders). At most once every 6 hours.
+  (function(){
+    const s = saved();
+    if(!s || !s.phone || s.demo || !url || Date.now() - (s.seen||0) < 6*3600e3) return;
+    s.seen = Date.now(); localStorage.setItem(KEY, JSON.stringify(s));
+    fetch(url, { method:"POST", body: JSON.stringify({ type:"visit", restaurant:R.id, whatsapp:s.phone }) }).catch(()=>{});
+  })();
   if(W.autoOpen && !saved() && !/[?&]review=/.test(location.search) && !sessionStorage.getItem(KEY+":seen")){
     sessionStorage.setItem(KEY+":seen","1");
     setTimeout(()=>{ if(box.style.display !== "flex"){ form(); open(); } }, 1200);
