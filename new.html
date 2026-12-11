@@ -287,7 +287,7 @@ function loadExisting(){
       theme: Object.assign({}, b.theme, R.theme), features: Object.assign({}, b.features, R.features),
       rewards: Object.assign({}, b.rewards, R.rewards), review: Object.assign({}, b.review, R.review),
       reminders: Object.assign({}, b.reminders, R.reminders), referral: Object.assign({}, b.referral, R.referral),
-      menu: (R.menu||[]).map(c=>({ category:c.category, items:(c.items||[]).map(i=>({ name:i.name||"", desc:i.desc||"", price:i.price==null?"":String(i.price), tags:i.tags||[], photo:i.photo||"" })) })),
+      menu: (R.menu||[]).map(c=>({ category:c.category, items:(c.items||[]).map(i=>({ name:i.name||"", desc:i.desc||"", price:i.price==null?"":String(i.price), tags:i.tags||[], photo:i.photo||"", from:!!i.from })) })),
       id: slug, _mode:"edit", _auto:{ id:false, initials:false, codePrefix:false }
     });
     C.themeName = (Object.entries(THEMES).find(([n,t])=>t.primary===C.theme.primary && t.background===C.theme.background)||[""])[0];
@@ -309,7 +309,7 @@ function toConfig(){
   c.review.askAfterMinutes = Number(c.review.askAfterMinutes) || 40;
   c.reminders.comeBackDays = Number(c.reminders.comeBackDays) || 7;
   c.menu = c.menu.map(cat=>({ category:(cat.category||"").trim() || "Menu",
-    items: cat.items.filter(i=>(i.name||"").trim()).map(i=>{ const o = { name:i.name.trim(), desc:(i.desc||"").trim(), price:Number(String(i.price).replace(/[^\d.]/g,""))||0 }; if (i.tags && i.tags.length) o.tags = i.tags; if (/^https:\/\/\S+$/.test((i.photo||"").trim())) o.photo = i.photo.trim(); return o; }) }))
+    items: cat.items.filter(i=>(i.name||"").trim()).map(i=>{ const o = { name:i.name.trim(), desc:(i.desc||"").trim(), price:Number(String(i.price).replace(/[^\d.]/g,""))||0 }; if (i.from) o.from = true; if (i.tags && i.tags.length) o.tags = i.tags; if (/^https:\/\/\S+$/.test((i.photo||"").trim())) o.photo = i.photo.trim(); return o; }) }))
     .filter(cat=>cat.items.length);
   delete c.themeName; delete c._mode; delete c._auto;
   return c;
@@ -355,7 +355,9 @@ window.RESTAURANT = {
     text: ${J(t.text)},         // main text
     muted: ${J(t.muted)}         // small grey text
   },
-
+${c.style && Object.keys(c.style).length ? `  // Look (font, header, tabs, layout). Kept as it was; ask for help to change it.
+  style: ${JSON.stringify(c.style)},
+` : ""}
   features: { rewardForm: ${!!c.features.rewardForm}, aiChat: false, reviewPrompt: ${!!c.features.reviewPrompt}, referral: ${!!c.features.referral} },
 
   // ---------------- REWARD SIGN-UP ----------------
@@ -393,7 +395,7 @@ window.RESTAURANT = {
   // ---------------- MENU ----------------  tags: "spicy", "veg", "popular"
   menu: [
 ${c.menu.map(cat=>`    { category: ${J(cat.category)}, items: [
-${cat.items.map(i=>`      { name: ${J(i.name)}, desc: ${J(i.desc)}, price: ${i.price}${i.tags?`, tags: ${J(i.tags)}`:""}${i.photo?`, photo: ${J(i.photo)}`:""} }`).join(",\n")}
+${cat.items.map(i=>`      { name: ${J(i.name)}, desc: ${J(i.desc)}, price: ${i.price}${i.from?", from: true":""}${i.tags?`, tags: ${J(i.tags)}`:""}${i.photo?`, photo: ${J(i.photo)}`:""} }`).join(",\n")}
     ]}`).join(",\n")}
   ]
 };

@@ -79,15 +79,70 @@
   .f textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--primary) 45%,transparent);background:var(--bg);color:var(--text);font-size:16px;font-family:inherit;outline:none;resize:vertical}
   .lnk{display:block;text-align:center;margin-top:12px;color:var(--muted);font-size:13px;text-decoration:underline;background:none;border:none;width:100%}
   .ftlink{display:inline-block;margin-bottom:8px;color:var(--accent);text-decoration:none;font-size:14px}
+  /* ---------- optional per-restaurant style (config.js "style") ---------- */
+  body.noglow{background-image:none}
+  body.noglow .logo,body.noglow nav a.on,body.noglow .rw{box-shadow:none}
+  body.upper h2,body.upper nav a,body.upper .item h3{text-transform:uppercase;letter-spacing:.4px}
+  body.flat .item{border-color:transparent;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+  .item,.rw,.rv,.search{border-radius:var(--r,16px)}
+  .pic{border-radius:calc(var(--r,16px) * .75)}
+  /* header: solid brand bar with the name as a wordmark */
+  body.hbar header{text-align:left;padding:0;background:var(--hbg,var(--primary));color:var(--htext,#fff)}
+  body.hbar header .top{display:flex;align-items:center;gap:12px;padding:14px 16px}
+  body.hbar .logo{width:46px;height:46px;margin:0;font-size:17px;border:none;box-shadow:none;background:var(--htext,#fff);color:var(--hbg,var(--primary))}
+  body.hbar h1{font-size:24px;font-weight:900;letter-spacing:-.3px;line-height:1.05}
+  body.hbar .tag{color:inherit;opacity:.9;margin-top:2px;font-size:12px}
+  body.hbar .info{color:inherit;opacity:.85;font-size:12px;margin:0;padding:8px 16px;background:rgba(0,0,0,.18)}
+  body.hbar #rewardSlot .rw{margin-top:14px}
+  /* tabs */
+  body.tabs-solid nav a{background:transparent;border:1px solid color-mix(in srgb,var(--muted) 40%,transparent);font-weight:700}
+  body.tabs-solid nav a.on{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:none}
+  body.tabs-line nav a{background:transparent;border:none;border-radius:0;border-bottom:3px solid transparent;font-weight:700;padding:8px 4px;margin-right:8px}
+  body.tabs-line nav a.on{border-bottom-color:var(--primary);box-shadow:none}
+  /* grid layout: two cards per row, photo on top */
+  body.grid main section{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  body.grid main section h2{grid-column:1/-1;margin-bottom:0}
+  body.grid .item{flex-direction:column;align-items:stretch;padding:0;margin:0;overflow:hidden;gap:0}
+  body.grid .item .pic{width:100%;height:auto;aspect-ratio:4/3;border-radius:0}
+  body.grid .item .t{padding:10px 12px 12px;display:flex;flex-direction:column;flex:1}
+  body.grid .item h3{font-size:14px;line-height:1.25}
+  body.grid .item p{font-size:12px;flex:1}
+  body.grid .price{font-size:15px}
+  .pr .badge{margin:0}
+  /* header: clean light header with the name as a big wordmark (no logo circle) */
+  body.hword header{padding:18px 16px 10px;background:var(--hbg,transparent)}
+  body.hword .logo{display:none}
+  body.hword h1{font-size:30px;font-weight:900;letter-spacing:-.5px;color:var(--htext,var(--text))}
+  body.hword .tag{font-size:12px;margin-top:6px}
+  body.hword .info{margin-top:4px}
+  /* highlight colour for the active tab and the reward button */
+  .rw .go{background:var(--hl,var(--accent));color:var(--hltext,#1a1300)}
+  body.tabs-solid nav{background:var(--navbg,color-mix(in srgb,var(--bg) 92%,transparent))}
+  body.tabs-solid nav a{background:var(--card);border-color:transparent;color:var(--text);border-radius:calc(var(--r,16px) * .5);padding:10px 14px}
+  body.tabs-solid nav a.on{background:var(--hl,var(--primary));color:var(--hltext,#fff)}
+  body.grid.center .item .t{text-align:center;align-items:center}
+  body.grid.center .item .t .pr{justify-content:center}
+  body.grid .item .pic{background:var(--picbg,transparent)}
+  .price{color:var(--price,var(--accent))}
+  .pr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px}
+  .from{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--price,var(--primary)) 80%,#fff);color:#fff}
+  body.light .search{border-color:transparent;background:var(--card)}
+  body.light .item{border-color:transparent}
+  body.light .info,body.light .tag{color:var(--muted)}
+  body.light .badge{background:color-mix(in srgb,var(--primary) 14%,transparent)}
+  body.tabs-solid nav a.on{border-color:transparent}
+  input,select,textarea,button{font-family:inherit}
+  body.light .rw{background:#fff;border:1.5px solid var(--hl,var(--accent));box-shadow:0 4px 18px rgba(0,0,0,.06)}
+  body.light .rv{background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.06)}
   /* placeholders for later steps (reward form, AI chat) */
   #rewardSlot,#chatSlot{display:none}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo" id="logo"></div>
-  <h1 id="name"></h1>
-  <div class="tag" id="tagline"></div>
+  <div class="top"><div class="logo" id="logo"></div>
+  <div><h1 id="name"></h1>
+  <div class="tag" id="tagline"></div></div></div>
   <div class="info" id="info"></div>
 </header>
 <div id="rewardSlot"></div>
@@ -108,6 +163,22 @@ const money = n => R.currency + " " + n.toLocaleString("en-PK");
 const s = document.documentElement.style, T = R.theme;
 [["--bg",T.background],["--card",T.card],["--primary",T.primary],["--accent",T.accent],["--text",T.text],["--muted",T.muted]].forEach(([k,v])=>s.setProperty(k,v));
 document.title = R.name + " – Menu";
+// optional look (fonts, header, tabs, layout). Leave "style" out of config.js for the default look.
+(function(){
+  const S = R.style || {}, b = document.body.classList;
+  if (S.font){ const l = document.createElement("link"); l.rel = "stylesheet";
+    l.href = "https://fonts.googleapis.com/css2?family=" + encodeURIComponent(S.font) + ":wght@400;600;700;800;900&display=swap";
+    document.head.appendChild(l); document.body.style.fontFamily = `"${S.font}",system-ui,sans-serif`; }
+  if (S.radius != null) s.setProperty("--r", S.radius + "px");
+  if (S.headerBg) s.setProperty("--hbg", S.headerBg);
+  if (S.headerText) s.setProperty("--htext", S.headerText);
+  if (S.header === "bar") b.add("hbar"); if (S.header === "wordmark") b.add("hword");
+  [["--hl",S.highlight],["--hltext",S.highlightText],["--price",S.priceColor],["--navbg",S.tabBarBg],["--picbg",S.photoBg]].forEach(([k,v])=>v&&s.setProperty(k,v));
+  if (S.center) b.add("center"); if (S.light) b.add("light");
+  if (S.tabs === "solid") b.add("tabs-solid"); if (S.tabs === "line") b.add("tabs-line");
+  if (S.layout === "grid") b.add("grid");
+  if (S.upper) b.add("upper"); if (S.glow === false) b.add("noglow"); if (S.flat) b.add("flat");
+})();
 $("logo").innerHTML = R.logo ? `<img src="${R.logo}" alt="">` : R.initials;
 $("name").textContent = R.name; $("tagline").textContent = R.tagline;
 $("info").textContent = [R.address, R.phone].filter(Boolean).join("  •  ");
@@ -126,7 +197,7 @@ function render(q=""){
     if(!items.length) return;
     html += `<section id="${slug(ci)}"><h2>${c.category}</h2>` + items.map(x=>`
       <div class="item">${x.photo?`<img class="pic" src="${x.photo}" alt="" loading="lazy" onerror="this.remove()">`:""}<div class="t"><h3>${x.name}</h3><p>${x.desc||""}</p>
-        <span class="price">${money(x.price)}</span>${(x.tags||[]).map(t=>`<span class="badge">${badge(t)}</span>`).join("")}</div></div>`).join("") + `</section>`;
+        <div class="pr"><span class="price">${money(x.price)}</span>${x.from?`<span class="from">${(R.style&&R.style.fromLabel)||"Starting price"}</span>`:""}${(x.tags||[]).map(t=>`<span class="badge">${badge(t)}</span>`).join("")}</div></div></div>`).join("") + `</section>`;
   });
   $("menu").innerHTML = html || `<div class="empty">Nothing found for "${q}"</div>`;
 }
@@ -137,6 +208,8 @@ $("search").oninput = e=> render(e.target.value);
 addEventListener("scroll", ()=>{
   let cur = 0; R.menu.forEach((c,i)=>{const el=$(slug(i)); if(el && el.getBoundingClientRect().top < 120) cur = i;});
   document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on", +a.dataset.i===cur));
+  const on = document.querySelector("nav a.on"), nv = $("nav");   // keep the active tab visible
+  if (on && cur !== window._navCur){ window._navCur = cur; nv.scrollTo({ left: on.offsetLeft - 16, behavior: "smooth" }); }
 }, {passive:true});
 render(); dispatchEvent(new Event("scroll"));
 

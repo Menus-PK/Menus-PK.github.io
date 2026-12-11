@@ -9,7 +9,7 @@
 window.RESTAURANT = {
   id: "cheezious-demo",
   name: "Cheezious (Demo)",
-  tagline: "Sample menu for testing only. Not affiliated with Cheezious.",
+  tagline: "DEMO menu for testing only. Not made by or affiliated with Cheezious.",
   logo: "",
   initials: "CZ",
   address: "Demo address, Pakistan",
@@ -17,14 +17,32 @@ window.RESTAURANT = {
   whatsapp: "",
   currency: "Rs.",
 
-  // Colours taken from cheezious.com: black, orange and yellow
+  // Colours and look modelled on cheezious.com: white page, light grey cards,
+  // orange prices, yellow active tab, Montserrat font
   theme: {
-    background: "#0b0b0b",
-    card: "#21201f",
+    background: "#ffffff",
+    card: "#f8f8f8",
     primary: "#f15b25",
-    accent: "#fedc00",
-    text: "#ffffff",
-    muted: "#9a9a9a"
+    accent: "#f15b25",
+    text: "#21201f",
+    muted: "#6b6b6b"
+  },
+  style: {
+    font: "Montserrat",
+    header: "wordmark",
+    headerText: "#4a2511",
+    layout: "grid",
+    center: true,
+    light: true,
+    glow: false,
+    radius: 20,
+    tabs: "solid",
+    tabBarBg: "#f5f5f5",
+    highlight: "#fedc00",
+    highlightText: "#000000",
+    priceColor: "#f15b25",
+    photoBg: "#ffffff",
+    fromLabel: "Starting Price"
   },
 
   features: { rewardForm: true, aiChat: false, reviewPrompt: true, referral: true },
@@ -57,41 +75,41 @@ window.RESTAURANT = {
     shareMessage: "Try {restaurant} 🍕 Sign up with my link and get {offer}: {link}"
   },
 
-  // Prices marked "from" are the smallest size; bigger sizes cost more.
+  // from: true = shows "Starting Price" (smallest size; bigger sizes cost more).
   menu: [
     { category: "New & Special Pizza", items: [
-      { name: "Malai Tikka Pizza", desc: "BBQ malai tikka chunks with a creamy sauce. Price from (smallest size).", price: 1530, tags: ["popular"], photo: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=240&h=240&fit=crop&q=70&auto=format" },
-      { name: "Beef Pepperoni Pizza", desc: "Pan crust, soft inside and crisp outside, with beef pepperoni. Price from.", price: 1480, photo: "https://images.unsplash.com/photo-1777891257674-36c5532e6654?w=240&h=240&fit=crop&q=70&auto=format" },
-      { name: "Crown Crust", desc: "Grilled chicken, olives, onion and capsicum with a crown-shaped crust. Price from.", price: 1480, tags: ["popular"], photo: "https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?w=240&h=240&fit=crop&q=70&auto=format" },
-      { name: "Stuff Crust Pizza", desc: "Special chicken, olives and mushrooms, crust filled with cheese. Price from.", price: 1530, photo: "https://images.unsplash.com/photo-1779832291336-bdd93c5d0bcd?w=240&h=240&fit=crop&q=70&auto=format" }
+      { name: "Malai Tikka Pizza", desc: "BBQ malai tikka chunks with a creamy sauce.", price: 1530, from: true, tags: ["popular"], photo: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=240&h=240&fit=crop&q=70&auto=format" },
+      { name: "Beef Pepperoni Pizza", desc: "Pan crust, soft inside and crisp outside, with beef pepperoni.", price: 1480, from: true, photo: "https://images.unsplash.com/photo-1777891257674-36c5532e6654?w=240&h=240&fit=crop&q=70&auto=format" },
+      { name: "Crown Crust", desc: "Grilled chicken, olives, onion and capsicum with a crown-shaped crust.", price: 1480, from: true, tags: ["popular"], photo: "https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?w=240&h=240&fit=crop&q=70&auto=format" },
+      { name: "Stuff Crust Pizza", desc: "Special chicken, olives and mushrooms, crust filled with cheese.", price: 1530, from: true, photo: "https://images.unsplash.com/photo-1779832291336-bdd93c5d0bcd?w=240&h=240&fit=crop&q=70&auto=format" }
     ]},
     { category: "Starters", items: [
       { name: "Behari Rolls (4 pcs)", desc: "Rolls stuffed with spicy behari chicken, served with sauce.", price: 660, tags: ["spicy"], photo: "https://images.unsplash.com/photo-1768701544400-dfa8ca509d10?w=240&h=240&fit=crop&q=70&auto=format" },
       { name: "Arabic Rolls (4 pcs)", desc: "Rolls with a savoury chicken filling, served with sauce.", price: 660, photo: "https://images.unsplash.com/photo-1787273670681-b1886c2807a3?w=240&h=240&fit=crop&q=70&auto=format" },
       { name: "Calzone Chunks (4 pcs)", desc: "Stuffed calzone bites with fries and sauce.", price: 1100, photo: "https://images.unsplash.com/photo-1606525437679-037aca74a3e9?w=240&h=240&fit=crop&q=70&auto=format" },
-      { name: "Flaming Wings", desc: "Oven-baked wings tossed in hot peri peri, with dip. Price from.", price: 620, tags: ["spicy"], photo: "https://images.unsplash.com/photo-1567620832903-9fc6debc209f?w=240&h=240&fit=crop&q=70&auto=format" },
-      { name: "Oven Baked Wings", desc: "Oven-baked wings with dip sauce. Price from.", price: 580, photo: "https://images.unsplash.com/photo-1766589221324-656419e4c844?w=240&h=240&fit=crop&q=70&auto=format" },
+      { name: "Flaming Wings", desc: "Oven-baked wings tossed in hot peri peri, with dip.", price: 620, from: true, tags: ["spicy"], photo: "https://images.unsplash.com/photo-1567620832903-9fc6debc209f?w=240&h=240&fit=crop&q=70&auto=format" },
+      { name: "Oven Baked Wings", desc: "Oven-baked wings with dip sauce.", price: 580, from: true, photo: "https://images.unsplash.com/photo-1766589221324-656419e4c844?w=240&h=240&fit=crop&q=70&auto=format" },
       { name: "Cheezy Sticks", desc: "Fresh-baked bread filled with a cheese blend.", price: 600, tags: ["veg", "popular"], photo: "https://images.unsplash.com/photo-1761344788266-5f6957aeea33?w=240&h=240&fit=crop&q=70&auto=format" }
     ]},
     { category: "Local Flavour Pizza", items: [
-      { name: "Chicken Tikka", desc: "Chicken tikka chunks with onion. Price from (small).", price: 660, tags: ["popular"], photo: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=240&h=240&fit=crop&q=70&auto=format" },
-      { name: "Chicken Fajita", desc: "Fajita chicken, onion and bell peppers. Price from (small).", price: 660, photo: "https://images.unsplash.com/photo-1692737580547-b45bb4a02356?w=240&h=240&fit=crop&q=70&auto=format" },
-      { name: "Hot n Spicy", desc: "Spicy chicken, onion and jalapeño. Price from (small).", price: 660, tags: ["spicy"], photo: "https://images.unsplash.com/photo-1628840042765-356cda07504e?w=240&h=240&fit=crop&q=70&auto=format" },
-      { name: "Chicken Tandoori", desc: "Tandoori chicken, onion, olives and jalapeño. Price from (small).", price: 660, tags: ["spicy"], photo: "https://images.unsplash.com/photo-1613564834361-9436948817d1?w=240&h=240&fit=crop&q=70&auto=format" },
-      { name: "Chicken Lover", desc: "Loads of chicken and onion with mozzarella. Price from (small).", price: 660, photo: "https://images.unsplash.com/photo-1593504049359-74330189a345?w=240&h=240&fit=crop&q=70&auto=format" },
-      { name: "Vegetable Pizza", desc: "Mixed vegetables, pizza sauce and cheese. Price from (small).", price: 660, tags: ["veg"], photo: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=240&h=240&fit=crop&q=70&auto=format" }
+      { name: "Chicken Tikka", desc: "Chicken tikka chunks with onion.", price: 660, from: true, tags: ["popular"], photo: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=240&h=240&fit=crop&q=70&auto=format" },
+      { name: "Chicken Fajita", desc: "Fajita chicken, onion and bell peppers.", price: 660, from: true, photo: "https://images.unsplash.com/photo-1692737580547-b45bb4a02356?w=240&h=240&fit=crop&q=70&auto=format" },
+      { name: "Hot n Spicy", desc: "Spicy chicken, onion and jalapeño.", price: 660, from: true, tags: ["spicy"], photo: "https://images.unsplash.com/photo-1628840042765-356cda07504e?w=240&h=240&fit=crop&q=70&auto=format" },
+      { name: "Chicken Tandoori", desc: "Tandoori chicken, onion, olives and jalapeño.", price: 660, from: true, tags: ["spicy"], photo: "https://images.unsplash.com/photo-1613564834361-9436948817d1?w=240&h=240&fit=crop&q=70&auto=format" },
+      { name: "Chicken Lover", desc: "Loads of chicken and onion with mozzarella.", price: 660, from: true, photo: "https://images.unsplash.com/photo-1593504049359-74330189a345?w=240&h=240&fit=crop&q=70&auto=format" },
+      { name: "Vegetable Pizza", desc: "Mixed vegetables, pizza sauce and cheese.", price: 660, from: true, tags: ["veg"], photo: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=240&h=240&fit=crop&q=70&auto=format" }
     ]},
     { category: "Sooper Flavour Pizza", items: [
-      { name: "Chicken Supreme", desc: "Three kinds of chicken, olives, mushrooms and peppers. Price from (small).", price: 660, photo: "https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?w=240&h=240&fit=crop&q=70&auto=format" },
-      { name: "Black Pepper Tikka", desc: "Black pepper chicken, onion and bell pepper. Price from (small).", price: 660, tags: ["spicy"], photo: "https://images.unsplash.com/photo-1700760934249-93efbb574d23?w=240&h=240&fit=crop&q=70&auto=format" },
-      { name: "Chicken Mushroom", desc: "Grilled chicken tikka with lots of mushrooms. Price from (small).", price: 660, photo: "https://images.unsplash.com/photo-1776810250102-7459c4e0edc9?w=240&h=240&fit=crop&q=70&auto=format" },
-      { name: "Euro", desc: "Smoked chicken with bell pepper and more. Price from (small).", price: 660, photo: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=240&h=240&fit=crop&q=70&auto=format" },
-      { name: "Sausage Pizza", desc: "Chicken sausages, pizza sauce and cheese. Price from (small).", price: 660, photo: "https://images.unsplash.com/photo-1771875600059-665063b27d2d?w=240&h=240&fit=crop&q=70&auto=format" },
-      { name: "Cheese Lover", desc: "A rich blend of cheeses on pizza sauce. Price from (small).", price: 660, tags: ["veg"], photo: "https://images.unsplash.com/photo-1769458313988-2cd932ab2777?w=240&h=240&fit=crop&q=70&auto=format" }
+      { name: "Chicken Supreme", desc: "Three kinds of chicken, olives, mushrooms and peppers.", price: 660, from: true, photo: "https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?w=240&h=240&fit=crop&q=70&auto=format" },
+      { name: "Black Pepper Tikka", desc: "Black pepper chicken, onion and bell pepper.", price: 660, from: true, tags: ["spicy"], photo: "https://images.unsplash.com/photo-1700760934249-93efbb574d23?w=240&h=240&fit=crop&q=70&auto=format" },
+      { name: "Chicken Mushroom", desc: "Grilled chicken tikka with lots of mushrooms.", price: 660, from: true, photo: "https://images.unsplash.com/photo-1776810250102-7459c4e0edc9?w=240&h=240&fit=crop&q=70&auto=format" },
+      { name: "Euro", desc: "Smoked chicken with bell pepper and more.", price: 660, from: true, photo: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=240&h=240&fit=crop&q=70&auto=format" },
+      { name: "Sausage Pizza", desc: "Chicken sausages, pizza sauce and cheese.", price: 660, from: true, photo: "https://images.unsplash.com/photo-1771875600059-665063b27d2d?w=240&h=240&fit=crop&q=70&auto=format" },
+      { name: "Cheese Lover", desc: "A rich blend of cheeses on pizza sauce.", price: 660, from: true, tags: ["veg"], photo: "https://images.unsplash.com/photo-1769458313988-2cd932ab2777?w=240&h=240&fit=crop&q=70&auto=format" }
     ]},
     { category: "Cheezy Treats", items: [
-      { name: "Chicken Extreme", desc: "Three kinds of chicken with olives, mushrooms and peppers. Price from.", price: 1480, photo: "https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?w=240&h=240&fit=crop&q=70&auto=format" },
-      { name: "Behari Kabab Pizza", desc: "Chicken behari kabab with onion and jalapeño. Price from.", price: 1480, tags: ["spicy"], photo: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=240&h=240&fit=crop&q=70&auto=format" }
+      { name: "Chicken Extreme", desc: "Three kinds of chicken with olives, mushrooms and peppers.", price: 1480, from: true, photo: "https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?w=240&h=240&fit=crop&q=70&auto=format" },
+      { name: "Behari Kabab Pizza", desc: "Chicken behari kabab with onion and jalapeño.", price: 1480, from: true, tags: ["spicy"], photo: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=240&h=240&fit=crop&q=70&auto=format" }
     ]},
     { category: "Pizza Deals", items: [
       { name: "Small Pizza Deal", desc: "Any local or sooper flavour small pizza + regular drink.", price: 720, tags: ["popular"], photo: "https://images.unsplash.com/photo-1771875600059-665063b27d2d?w=240&h=240&fit=crop&q=70&auto=format" },
@@ -99,9 +117,9 @@ window.RESTAURANT = {
       { name: "Large Pizza Deal", desc: "1 large pizza + 1 litre drink.", price: 1900, photo: "https://images.unsplash.com/photo-1769521140317-5c6dcd1266e7?w=240&h=240&fit=crop&q=70&auto=format" }
     ]},
     { category: "Burgers", items: [
-      { name: "Bazinga Burger", desc: "Crispy boneless thigh with mayo and lettuce. Price from.", price: 540, tags: ["popular"], photo: "https://images.unsplash.com/photo-1761515397046-44035db91504?w=240&h=240&fit=crop&q=70&auto=format" },
-      { name: "Bazooka", desc: "Spicy chicken strips with mayo, pickles and jalapeño. Price from.", price: 600, tags: ["spicy"], photo: "https://images.unsplash.com/photo-1760533536289-9e4106eaf62e?w=240&h=240&fit=crop&q=70&auto=format" },
-      { name: "Reggy Burger", desc: "Fried chicken patty with lettuce and sauce. Price from.", price: 380, photo: "https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=240&h=240&fit=crop&q=70&auto=format" }
+      { name: "Bazinga Burger", desc: "Crispy boneless thigh with mayo and lettuce.", price: 540, from: true, tags: ["popular"], photo: "https://images.unsplash.com/photo-1761515397046-44035db91504?w=240&h=240&fit=crop&q=70&auto=format" },
+      { name: "Bazooka", desc: "Spicy chicken strips with mayo, pickles and jalapeño.", price: 600, from: true, tags: ["spicy"], photo: "https://images.unsplash.com/photo-1760533536289-9e4106eaf62e?w=240&h=240&fit=crop&q=70&auto=format" },
+      { name: "Reggy Burger", desc: "Fried chicken patty with lettuce and sauce.", price: 380, from: true, photo: "https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=240&h=240&fit=crop&q=70&auto=format" }
     ]},
     { category: "Burger Deals", items: [
       { name: "Burger Deal 1", desc: "2 Bazinga burgers, regular fries, 2 regular drinks.", price: 1190, photo: "https://images.unsplash.com/photo-1551782450-a2132b4ba21d?w=240&h=240&fit=crop&q=70&auto=format" },
@@ -121,12 +139,12 @@ window.RESTAURANT = {
       { name: "Fettuccine Alfredo", desc: "Fettuccine in white sauce with chicken and cheese.", price: 1000, photo: "https://images.unsplash.com/photo-1761168941826-7efda859bdae?w=240&h=240&fit=crop&q=70&auto=format" }
     ]},
     { category: "Sides & Drinks", items: [
-      { name: "Fries", desc: "Golden fries. Price from (regular).", price: 210, tags: ["veg"], photo: "https://images.unsplash.com/photo-1630384060421-cb20d0e0649d?w=240&h=240&fit=crop&q=70&auto=format" },
-      { name: "Chicken Nuggets (5 pcs)", desc: "Crispy nuggets. Price from.", price: 430, photo: "https://images.unsplash.com/photo-1562967916-eb82221dfb92?w=240&h=240&fit=crop&q=70&auto=format" },
-      { name: "Chicken Strips (3 pcs)", desc: "With a sauce of your choice. Price from.", price: 390, photo: "https://images.unsplash.com/photo-1768204039907-77a974159ef0?w=240&h=240&fit=crop&q=70&auto=format" },
-      { name: "Fried Chicken", desc: "Crispy fried chicken. Price from.", price: 710, photo: "https://images.unsplash.com/photo-1585703900468-13c7a978ad86?w=240&h=240&fit=crop&q=70&auto=format" },
+      { name: "Fries", desc: "Golden fries.", price: 210, from: true, tags: ["veg"], photo: "https://images.unsplash.com/photo-1630384060421-cb20d0e0649d?w=240&h=240&fit=crop&q=70&auto=format" },
+      { name: "Chicken Nuggets (5 pcs)", desc: "Crispy nuggets.", price: 430, from: true, photo: "https://images.unsplash.com/photo-1562967916-eb82221dfb92?w=240&h=240&fit=crop&q=70&auto=format" },
+      { name: "Chicken Strips (3 pcs)", desc: "With a sauce of your choice.", price: 390, from: true, photo: "https://images.unsplash.com/photo-1768204039907-77a974159ef0?w=240&h=240&fit=crop&q=70&auto=format" },
+      { name: "Fried Chicken", desc: "Crispy fried chicken.", price: 710, from: true, photo: "https://images.unsplash.com/photo-1585703900468-13c7a978ad86?w=240&h=240&fit=crop&q=70&auto=format" },
       { name: "Dip Sauce", desc: "Ranch, honey mustard, chipotle, chilli lime, Santa Fe or mayo.", price: 80, photo: "https://images.unsplash.com/photo-1767065703745-f3c33524605a?w=240&h=240&fit=crop&q=70&auto=format" },
-      { name: "Soft Drink", desc: "Regular. Price from.", price: 95, photo: "https://images.unsplash.com/photo-1629654613528-5d0a2e4166de?w=240&h=240&fit=crop&q=70&auto=format" },
+      { name: "Soft Drink", desc: "Regular.", price: 95, from: true, photo: "https://images.unsplash.com/photo-1629654613528-5d0a2e4166de?w=240&h=240&fit=crop&q=70&auto=format" },
       { name: "Water (small)", desc: "Mineral water.", price: 60 }
     ]}
   ]
