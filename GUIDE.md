@@ -60,6 +60,8 @@ Open **https://menus-pk.github.io/new.html** (bookmark it).
    A line with no price starts a new section (e.g. `BBQ`).
    Photos (optional): paste a photo link under a dish. Use the restaurant's own photos or free ones (e.g. Unsplash), never another brand's.
    The menu has no ordering: diners look, then order from the waiter.
+   Want the menu to look like the restaurant's own brand (font, layout, tab style)? Ask Claude to add a "style" for it.
+   The form keeps that style when you edit the restaurant later.
 7. Tap the **Preview** buttons to check the menu, rating, owner and staff pages.
 
 Your answers stay saved on your phone, so you can stop and continue later.
